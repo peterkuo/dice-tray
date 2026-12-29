@@ -1,12 +1,14 @@
 {
-  "name": "dice-tray",
-  "short_name": "dice-tray",
+  "name": "Dice Tray",
+  "short_name": "Dice Tray",
   "lang": "en",
+  "dir": "ltr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f3f1ea",
+  "theme_color": "#f3f1ea",
   "icons": [
     {
       "src": "./icons/app-192.png",

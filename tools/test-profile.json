@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "confirmed",
   "device": "general",
   "checkedVersion": "v001",
   "sources": [
@@ -9,17 +9,27 @@
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "一般全裝置工具的共同起點",
-      "reason": "依實際用途確認輸入與支援範圍",
+      "scope": "全裝置通用工具（手機、平板、桌機瀏覽器與離線單檔）",
+      "reason": "支援觸控點擊多面骰列、輸入公式、滑鼠與實體空白鍵連擲",
       "version": "R219 r3"
+    },
+    {
+      "id": "dice-tray-spec",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "真人定案摘要與代號",
+      "scope": "D4–D100 多面骰、優勢與取高去低公式（kh/kl/dl/dh）、精確機率分布與達標成功率及紀錄匯出邊界",
+      "reason": "依雙人會診定案補齊專業多面骰與機率公式需求，與既有單純六面骰 dice 明確分工",
+      "version": "v001"
     }
   ],
   "tasks": [
     {
-      "id": "main",
-      "name": "完成一次主要操作",
+      "id": "roll-polyhedral-formulas",
+      "name": "投擲 D4–D100 多面骰與優勢／去低公式，即時檢視各顆保留與捨棄骰面及精確達標機率",
       "sources": [
-        "devices"
+        "devices",
+        "dice-tray-spec"
       ],
       "environments": [
         {
@@ -36,10 +46,10 @@
             "sample": [390, 844],
             "max": [1024, 1366]
           },
-          "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "行動直向操作"
+          "dpr": [1, 3],
+          "minimum": "首屏可見總和、多面骰幾何圖磚、擲骰主按鈕與精確機率長條圖／目標成功率",
+          "fallback": "大量骰子於框內捲動並保留完整算式明細",
+          "reason": "桌遊聚會與跑團現場手機擲骰"
         },
         {
           "id": "landscape",
@@ -56,9 +66,9 @@
             "max": [1366, 1024]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "旋轉後仍可完成操作"
+          "minimum": "橫向緊湊雙欄首屏同時顯示骰面結果與擲骰主按鈕且不裁切",
+          "fallback": "維持右側多面骰快捷列與常用公式可捲動觸達",
+          "reason": "平板與橫向行動裝置角色卡旁置使用"
         },
         {
           "id": "desktop",
@@ -76,9 +86,58 @@
             "max": [1920, 1080]
           },
           "dpr": [1],
-          "minimum": "可用滑鼠或鍵盤操作",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "桌面與分割視窗"
+          "minimum": "左右雙欄一屏同時編輯算式、查閱機率分布長條圖並以空白鍵快速擲骰",
+          "fallback": "窄視窗自動切換單欄零水平溢位",
+          "reason": "桌面跑團主持與機率先驗評估"
+        }
+      ]
+    },
+    {
+      "id": "build-presets-and-export-log",
+      "name": "以多面骰快捷鍵或常用範本組裝算式，並複製擲骰紀錄或匯出 CSV",
+      "sources": [
+        "devices",
+        "dice-tray-spec"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [360, 740],
+            "sample": [390, 844],
+            "max": [1024, 1366]
+          },
+          "dpr": [1, 3],
+          "minimum": "單手點擊 D4–D100 即可累加算式，語法無效時首屏即時警示並鎖定舊總和",
+          "fallback": "自動複製受阻時退回手動複製框，清空紀錄可一鍵還原",
+          "reason": "行動端免打字組裝多面骰算式"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [640, 480],
+            "sample": [1280, 800],
+            "max": [1920, 1080]
+          },
+          "dpr": [1],
+          "minimum": "匯出含保留／捨棄骰面明細、UTF-8 BOM 與公式防護之 CSV",
+          "fallback": "離線單檔 HTML 完整具備所有多面骰與精確機率運算能力",
+          "reason": "戰報與檢定紀錄歸檔"
         }
       ]
     }

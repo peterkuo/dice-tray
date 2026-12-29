@@ -4,19 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="dice-tray — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f3f1ea">
+  <meta name="apple-mobile-web-app-title" content="Dice Tray">
+  <meta name="description" content="Dice Tray — offline polyhedral D4–D100 tabletop roller with advantage/keep/drop formulas and exact probability distribution curves.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="dice-tray">
-  <meta property="og:description" content="dice-tray — a simple offline counter for phones, tablets and desktops.">
-  <title>dice-tray</title>
+  <meta property="og:title" content="Dice Tray">
+  <meta property="og:description" content="Offline polyhedral D4–D100 tabletop roller with advantage/keep/drop formulas and exact probability distribution curves.">
+  <title>Dice Tray</title>
+  <script>
+    (() => {
+      const supported = ['en','zh-TW','zh-CN','ja','ko','es','pt','fr','de','it','ru','tr','ar','hi','bn','id','vi','th'];
+      function match(tag) {
+        if (!tag) return '';
+        const parts = String(tag).toLowerCase().replace(/_/g, '-').split('-');
+        const base = parts[0];
+        if (base === 'zh') {
+          if (parts.includes('hant')) return 'zh-TW';
+          if (parts.includes('hans')) return 'zh-CN';
+          return parts.some(p => p === 'tw' || p === 'hk' || p === 'mo') ? 'zh-TW' : 'zh-CN';
+        }
+        return supported.includes(base) ? base : '';
+      }
+      let code = '';
+      try { code = match(new URLSearchParams(location.search).get('lang')); } catch {}
+      if (!code) { try { code = match(localStorage.getItem('dice-tray.language')); } catch {} }
+      if (!code) {
+        try {
+          const primary = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          code = match(primary);
+        } catch {}
+      }
+      code = code || 'en';
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    })();
+  </script>
   <!-- web:head -->
-  <link rel="manifest" href="./manifest.webmanifest">
+  <link id="manifestLink" rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./dice-core.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,21 +54,161 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">dice-tray</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <strong id="appTitle" data-text="appName">Dice Tray</strong>
+        <span class="byline" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="share" type="button" class="icon-text-btn" data-role="share" aria-label="Share">
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">
+            <path d="M13 4.5a2.2 2.2 0 1 0 0 .01M5.5 10a2.2 2.2 0 1 0 0 .01M13 15.5a2.2 2.2 0 1 0 0 .01M7.4 8.9l3.8-2.2M7.4 11.1l3.8 2.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="help" type="button" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <noscript>
+      <p class="noscript-banner">JavaScript is required to roll polyhedral dice locally in your browser.</p>
+    </noscript>
+
+    <div class="workspace">
+      <section class="panel tray-panel" aria-labelledby="activeFormulaBadge">
+        <div class="status-bar">
+          <span id="activeFormulaBadge" class="formula-pill" dir="ltr">2d20kh1 + 5</span>
+          <div class="status-actions">
+            <button id="clearLogBtn" type="button" class="ghost-btn compact-ghost" data-text="clearLog" hidden>Clear log</button>
+            <button id="undoClearLogBtn" type="button" class="ghost-btn compact-ghost" data-text="restoreLog" hidden>Restore</button>
+          </div>
+        </div>
+
+        <div class="roll-hero" aria-live="polite">
+          <div class="total-card">
+            <span id="rollStepMeta" class="roll-step-meta" data-text="readyToRoll">Ready to roll</span>
+            <strong id="totalValue" class="total-value" dir="ltr">—</strong>
+            <small id="breakdownMeta" class="breakdown-meta" dir="ltr">—</small>
+          </div>
+          <div id="diceTilesBox" class="dice-tiles-box"></div>
+        </div>
+
+        <p id="validationMsg" class="validation-msg" role="alert" hidden></p>
+
+        <div class="primary-actions">
+          <button id="rollBtn" type="button" class="primary-btn">
+            <span data-text="rollNow">Roll dice</span>
+            <kbd class="key-hint" dir="ltr">Space</kbd>
+          </button>
+        </div>
+
+        <div id="probCard" class="prob-card">
+          <div class="prob-head">
+            <div class="prob-stats">
+              <span id="probRangeText" class="prob-stat"></span>
+              <span id="probMeanText" class="prob-stat"></span>
+            </div>
+            <div class="dc-row">
+              <label for="targetDcInput" data-text="targetLabel">Target ≥</label>
+              <button id="dcDec" type="button" class="mini-step" aria-label="−" dir="ltr">−</button>
+              <input id="targetDcInput" type="text" inputmode="numeric" value="15" dir="ltr" autocomplete="off">
+              <button id="dcInc" type="button" class="mini-step" aria-label="+" dir="ltr">+</button>
+              <strong id="chanceBadge" class="chance-badge" dir="ltr">—</strong>
+            </div>
+          </div>
+          <svg id="pmfSvg" class="pmf-svg" viewBox="0 0 360 74" dir="ltr" aria-hidden="true" focusable="false"></svg>
+        </div>
+
+        <div id="logWrap" class="log-wrap" hidden>
+          <div class="log-head">
+            <span class="log-title" data-text="rollLogTitle">Roll log</span>
+            <span id="logCountBadge" class="count-meta" dir="ltr">0</span>
+          </div>
+          <ol id="rollLogList" class="roll-log-list"></ol>
+        </div>
+
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <label for="manualCopyArea" data-text="manualCopyHint">Select and copy manually:</label>
+          <textarea id="manualCopyArea" rows="3" readonly></textarea>
+        </div>
+
+        <div class="utility-actions">
+          <button id="copyLogBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="7" y="7" width="9.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+            </svg>
+            <span data-text="copyLog">Copy log</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel control-panel" id="builderPanel" aria-label="Dice formula builder">
+        <div class="block-group">
+          <label for="formulaInput" data-text="formulaLabel">Dice formula</label>
+          <div class="formula-row">
+            <input id="formulaInput" type="text" value="2d20kh1 + 5" dir="ltr" spellcheck="false" autocomplete="off">
+            <button id="resetFormulaBtn" type="button" class="ghost-btn" data-text="clearFormula">Reset</button>
+          </div>
+          <small class="field-hint" data-text="formulaSyntaxHint">Supports +/−, kh (keep highest), kl (keep lowest), dl (drop lowest), e.g. 2d20kh1+5 or 4d6dl1.</small>
+        </div>
+
+        <div class="block-group border-top">
+          <span class="group-heading" data-text="polyRackTitle">Tap to add polyhedral die</span>
+          <div id="dieRackGroup" class="die-rack" role="group" aria-label="Polyhedral dice">
+            <button id="addD4" type="button" class="die-rack-btn" data-sides="4" dir="ltr">D4</button>
+            <button id="addD6" type="button" class="die-rack-btn" data-sides="6" dir="ltr">D6</button>
+            <button id="addD8" type="button" class="die-rack-btn" data-sides="8" dir="ltr">D8</button>
+            <button id="addD10" type="button" class="die-rack-btn" data-sides="10" dir="ltr">D10</button>
+            <button id="addD12" type="button" class="die-rack-btn" data-sides="12" dir="ltr">D12</button>
+            <button id="addD20" type="button" class="die-rack-btn" data-sides="20" dir="ltr">D20</button>
+            <button id="addD100" type="button" class="die-rack-btn" data-sides="100" dir="ltr">D100</button>
+            <button id="modPlusBtn" type="button" class="die-rack-btn" data-mod="1" dir="ltr">+1</button>
+          </div>
+        </div>
+
+        <div class="block-group border-top">
+          <span class="group-heading" data-text="presetsTitle">Common tabletop presets</span>
+          <div id="presetFormulaGroup" class="preset-grid" role="group" aria-label="Formula presets">
+            <button id="preCheck" type="button" class="chip-btn" data-formula="1d20" data-dc="10">
+              <strong dir="ltr">1d20</strong>
+              <small data-text="preCheckDesc">Flat check</small>
+            </button>
+            <button id="preAdv" type="button" class="chip-btn is-active" data-formula="2d20kh1 + 5" data-dc="15">
+              <strong dir="ltr">2d20kh1+5</strong>
+              <small data-text="preAdvDesc">Advantage</small>
+            </button>
+            <button id="preDis" type="button" class="chip-btn" data-formula="2d20kl1 + 2" data-dc="12">
+              <strong dir="ltr">2d20kl1+2</strong>
+              <small data-text="preDisDesc">Disadvantage</small>
+            </button>
+            <button id="preStat" type="button" class="chip-btn" data-formula="4d6dl1" data-dc="14">
+              <strong dir="ltr">4d6dl1</strong>
+              <small data-text="preStatDesc">Ability score</small>
+            </button>
+            <button id="preDmg" type="button" class="chip-btn" data-formula="2d6 + 3" data-dc="10">
+              <strong dir="ltr">2d6+3</strong>
+              <small data-text="preDmgDesc">Damage</small>
+            </button>
+            <button id="prePct" type="button" class="chip-btn" data-formula="1d100" data-dc="50">
+              <strong dir="ltr">1d100</strong>
+              <small data-text="prePctDesc">Percentile</small>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -46,7 +216,7 @@
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <p class="guide-intro" data-text="guideIntro">Rolls D4–D100 polyhedral formulas locally with unbiased Web Crypto rejection sampling and computes exact discrete probability distributions.</p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

@@ -1,0 +1,3699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f3f1ea">
+  <meta name="apple-mobile-web-app-title" content="Dice Tray">
+  <meta name="description" content="Dice Tray — offline polyhedral D4–D100 tabletop roller with advantage/keep/drop formulas and exact probability distribution curves.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Dice Tray">
+  <meta property="og:description" content="Offline polyhedral D4–D100 tabletop roller with advantage/keep/drop formulas and exact probability distribution curves.">
+  <title>Dice Tray</title>
+  <script>
+    (() => {
+      const supported = ['en','zh-TW','zh-CN','ja','ko','es','pt','fr','de','it','ru','tr','ar','hi','bn','id','vi','th'];
+      function match(tag) {
+        if (!tag) return '';
+        const parts = String(tag).toLowerCase().replace(/_/g, '-').split('-');
+        const base = parts[0];
+        if (base === 'zh') {
+          if (parts.includes('hant')) return 'zh-TW';
+          if (parts.includes('hans')) return 'zh-CN';
+          return parts.some(p => p === 'tw' || p === 'hk' || p === 'mo') ? 'zh-TW' : 'zh-CN';
+        }
+        return supported.includes(base) ? base : '';
+      }
+      let code = '';
+      try { code = match(new URLSearchParams(location.search).get('lang')); } catch {}
+      if (!code) { try { code = match(localStorage.getItem('archive:dice-tray:v001:' + 'dice-tray.language')); } catch {} }
+      if (!code) {
+        try {
+          const primary = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          code = match(primary);
+        } catch {}
+      }
+      code = code || 'en';
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    })();
+  </script>
+  <style>
+:root {
+  --bg: #f3f1ea;
+  --surface: #fffef9;
+  --surface-alt: #eeebe2;
+  --ink: #222925;
+  --muted: #59625c;
+  --accent: #2f4d43;
+  --accent-ink: #ffffff;
+  --brass: #a87d2e;
+  --brass-bg: #fcf5e3;
+  --crit-low: #8e3b2e;
+  --line: #dddbd0;
+  --line-strong: #c7c3b5;
+  --danger: #8e2d26;
+  --danger-bg: #fbeeea;
+  --radius: 14px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 5svh, 52px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 6px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.app-shell {
+  width: min(100%, 74rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  max-height: 54px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+#appTitle {
+  font-size: clamp(1.02rem, 2.2vw, 1.24rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.byline {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 440px) {
+  .brand-wrap { flex-direction: column; gap: 0; line-height: 1.18; }
+  #appTitle { font-size: 0.98rem; max-width: 100%; }
+  .byline { font-size: 0.72rem; }
+}
+
+.top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.noscript-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(310px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  body {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-gap));
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .app-shell { gap: 6px; }
+  .topbar { min-height: 44px; max-height: 46px; }
+  .workspace { grid-template-columns: minmax(0, 1.16fr) minmax(270px, 1fr); gap: 10px; }
+  .panel { padding: 8px 11px; }
+  .tray-panel, .control-panel { gap: 6px; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px;
+  min-width: 0;
+  box-shadow: 0 1px 2px rgba(34, 41, 37, 0.04);
+}
+
+@media (max-width: 600px) {
+  .panel { padding: 12px; }
+}
+
+button, select, input, textarea, #offline { font: inherit; color: inherit; }
+
+button, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+button:hover:not(:disabled) { border-color: var(--line-strong); }
+button:active:not(:disabled) { filter: brightness(0.93); }
+button:disabled { opacity: 0.46; cursor: not-allowed; }
+:focus-visible { outline: 2.5px solid #246454; outline-offset: 2px; }
+
+.icon-text-btn { padding: 8px 12px; font-size: 0.9rem; background: var(--surface); border-color: var(--line); }
+@media (max-width: 380px) { .icon-text-btn span { display: none; } }
+
+.help-btn { width: 44px; padding: 0; background: var(--surface); border-color: var(--line); font-size: 1.05rem; }
+
+/* Tray Panel */
+.tray-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.formula-pill {
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-actions { display: flex; align-items: center; gap: 6px; }
+.compact-ghost { padding: 4px 10px; font-size: 0.82rem; }
+
+.roll-hero {
+  display: grid;
+  grid-template-columns: minmax(118px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  background: #f9f7f2;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+@media (max-width: 460px) {
+  .roll-hero { grid-template-columns: minmax(104px, 0.78fr) minmax(0, 1.22fr); padding: 9px; gap: 8px; }
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .roll-hero { padding: 6px 9px; gap: 8px; }
+}
+
+.total-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .total-card { padding: 6px 10px; }
+}
+
+.roll-step-meta {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.total-value {
+  font-size: clamp(1.6rem, 3.8vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .total-value { font-size: 1.45rem; }
+}
+
+.breakdown-meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dice-tiles-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 68px;
+  max-height: 132px;
+  overflow: auto;
+  padding: 2px;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .dice-tiles-box { min-height: 52px; max-height: 76px; }
+}
+
+.die-tile {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .die-tile { width: 44px; height: 44px; }
+}
+
+.die-tile.is-dropped {
+  opacity: 0.38;
+}
+
+.die-tile svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.die-num {
+  position: relative;
+  z-index: 1;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.die-tile.is-dropped .die-num {
+  text-decoration: line-through;
+}
+
+.die-tile.is-nat-max .die-num {
+  color: #7c5815;
+}
+
+.die-tile.is-nat-min .die-num {
+  color: var(--crit-low);
+}
+
+.die-tag {
+  position: absolute;
+  bottom: 0;
+  right: 1px;
+  z-index: 2;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--surface);
+  line-height: 1.1;
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.validation-msg {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  border: 1px solid #e5bcb6;
+  color: var(--danger);
+  font-size: 0.87rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.primary-actions { display: flex; gap: 8px; }
+.primary-btn {
+  flex: 1 1 auto;
+  min-height: 50px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.03rem;
+  border-radius: 12px;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .primary-btn { min-height: 44px; }
+}
+
+.key-hint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+@media (hover: none), (max-width: 720px) { .key-hint { display: none; } }
+
+/* Exact Probability Card */
+.prob-card {
+  background: #f9f7f2;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.prob-card.is-dimmed, .log-wrap.is-dimmed {
+  opacity: 0.42;
+}
+
+.prob-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.prob-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.mini-step {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+#targetDcInput {
+  width: 3.4rem;
+  min-height: 44px;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chance-badge {
+  font-size: 0.84rem;
+  font-weight: 750;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e3ece7;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.pmf-svg {
+  width: 100%;
+  height: 68px;
+  display: block;
+  direction: ltr;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .pmf-svg { height: 46px; }
+}
+
+.log-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  background: #f9f7f2;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.log-title {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.roll-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  max-height: 92px;
+  overflow: auto;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 9px;
+}
+
+.manual-copy-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.manual-copy-box label { font-size: 0.82rem; color: var(--danger); font-weight: 600; }
+
+.utility-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.secondary-btn { background: var(--surface-alt); border-color: var(--line); font-size: 0.92rem; }
+.ghost-btn { background: transparent; border-color: var(--line); font-size: 0.84rem; padding: 6px 11px; }
+
+/* Control Panel (R170 strictly enforced) */
+.control-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
+
+.block-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.border-top { border-top: 1px solid var(--line); padding-top: 9px; }
+
+.block-group > label, .group-heading {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.count-meta {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+  background: var(--surface-alt);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.formula-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.formula-row input {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: #fff9f8;
+}
+
+.field-hint { font-size: 0.76rem; color: var(--muted); }
+
+.die-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.die-rack-btn {
+  min-height: 44px;
+  padding: 6px 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chip-btn {
+  min-height: 48px;
+  padding: 6px 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  text-align: start;
+}
+
+.chip-btn strong {
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-btn small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.chip-btn.is-active {
+  background: #e3ebe6;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Help Dialog & Standard Shell */
+dialog {
+  color: inherit;
+  width: min(92vw, 29rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: rgba(34, 41, 37, 0.34); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dialog-head h2 { margin: 0; font-size: 1.2rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin-top: 0.3rem; font-size: 0.92rem; line-height: 1.5; }
+.guide-intro { color: var(--muted); margin-top: 0.75rem; }
+
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0.75rem; }
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 65%; white-space: nowrap; min-height: 44px; }
+
+#offline { display: flex; width: 100%; margin-top: 0.85rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; border-color: var(--line); }
+footer { border-top: 1px solid var(--line); margin-top: 1.35rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
+
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 0.75rem; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; color: var(--accent); cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center; font: inherit; color: inherit;
+  background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 11px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#toast:popover-open, #toast.show { display: block; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <strong id="appTitle" data-text="appName">Dice Tray</strong>
+        <span class="byline" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="share" type="button" class="icon-text-btn" data-role="share" aria-label="Share">
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">
+            <path d="M13 4.5a2.2 2.2 0 1 0 0 .01M5.5 10a2.2 2.2 0 1 0 0 .01M13 15.5a2.2 2.2 0 1 0 0 .01M7.4 8.9l3.8-2.2M7.4 11.1l3.8 2.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="help" type="button" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <noscript>
+      <p class="noscript-banner">JavaScript is required to roll polyhedral dice locally in your browser.</p>
+    </noscript>
+
+    <div class="workspace">
+      <section class="panel tray-panel" aria-labelledby="activeFormulaBadge">
+        <div class="status-bar">
+          <span id="activeFormulaBadge" class="formula-pill" dir="ltr">2d20kh1 + 5</span>
+          <div class="status-actions">
+            <button id="clearLogBtn" type="button" class="ghost-btn compact-ghost" data-text="clearLog" hidden>Clear log</button>
+            <button id="undoClearLogBtn" type="button" class="ghost-btn compact-ghost" data-text="restoreLog" hidden>Restore</button>
+          </div>
+        </div>
+
+        <div class="roll-hero" aria-live="polite">
+          <div class="total-card">
+            <span id="rollStepMeta" class="roll-step-meta" data-text="readyToRoll">Ready to roll</span>
+            <strong id="totalValue" class="total-value" dir="ltr">—</strong>
+            <small id="breakdownMeta" class="breakdown-meta" dir="ltr">—</small>
+          </div>
+          <div id="diceTilesBox" class="dice-tiles-box"></div>
+        </div>
+
+        <p id="validationMsg" class="validation-msg" role="alert" hidden></p>
+
+        <div class="primary-actions">
+          <button id="rollBtn" type="button" class="primary-btn">
+            <span data-text="rollNow">Roll dice</span>
+            <kbd class="key-hint" dir="ltr">Space</kbd>
+          </button>
+        </div>
+
+        <div id="probCard" class="prob-card">
+          <div class="prob-head">
+            <div class="prob-stats">
+              <span id="probRangeText" class="prob-stat"></span>
+              <span id="probMeanText" class="prob-stat"></span>
+            </div>
+            <div class="dc-row">
+              <label for="targetDcInput" data-text="targetLabel">Target ≥</label>
+              <button id="dcDec" type="button" class="mini-step" aria-label="−" dir="ltr">−</button>
+              <input id="targetDcInput" type="text" inputmode="numeric" value="15" dir="ltr" autocomplete="off">
+              <button id="dcInc" type="button" class="mini-step" aria-label="+" dir="ltr">+</button>
+              <strong id="chanceBadge" class="chance-badge" dir="ltr">—</strong>
+            </div>
+          </div>
+          <svg id="pmfSvg" class="pmf-svg" viewBox="0 0 360 74" dir="ltr" aria-hidden="true" focusable="false"></svg>
+        </div>
+
+        <div id="logWrap" class="log-wrap" hidden>
+          <div class="log-head">
+            <span class="log-title" data-text="rollLogTitle">Roll log</span>
+            <span id="logCountBadge" class="count-meta" dir="ltr">0</span>
+          </div>
+          <ol id="rollLogList" class="roll-log-list"></ol>
+        </div>
+
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <label for="manualCopyArea" data-text="manualCopyHint">Select and copy manually:</label>
+          <textarea id="manualCopyArea" rows="3" readonly></textarea>
+        </div>
+
+        <div class="utility-actions">
+          <button id="copyLogBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="7" y="7" width="9.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+            </svg>
+            <span data-text="copyLog">Copy log</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel control-panel" id="builderPanel" aria-label="Dice formula builder">
+        <div class="block-group">
+          <label for="formulaInput" data-text="formulaLabel">Dice formula</label>
+          <div class="formula-row">
+            <input id="formulaInput" type="text" value="2d20kh1 + 5" dir="ltr" spellcheck="false" autocomplete="off">
+            <button id="resetFormulaBtn" type="button" class="ghost-btn" data-text="clearFormula">Reset</button>
+          </div>
+          <small class="field-hint" data-text="formulaSyntaxHint">Supports +/−, kh (keep highest), kl (keep lowest), dl (drop lowest), e.g. 2d20kh1+5 or 4d6dl1.</small>
+        </div>
+
+        <div class="block-group border-top">
+          <span class="group-heading" data-text="polyRackTitle">Tap to add polyhedral die</span>
+          <div id="dieRackGroup" class="die-rack" role="group" aria-label="Polyhedral dice">
+            <button id="addD4" type="button" class="die-rack-btn" data-sides="4" dir="ltr">D4</button>
+            <button id="addD6" type="button" class="die-rack-btn" data-sides="6" dir="ltr">D6</button>
+            <button id="addD8" type="button" class="die-rack-btn" data-sides="8" dir="ltr">D8</button>
+            <button id="addD10" type="button" class="die-rack-btn" data-sides="10" dir="ltr">D10</button>
+            <button id="addD12" type="button" class="die-rack-btn" data-sides="12" dir="ltr">D12</button>
+            <button id="addD20" type="button" class="die-rack-btn" data-sides="20" dir="ltr">D20</button>
+            <button id="addD100" type="button" class="die-rack-btn" data-sides="100" dir="ltr">D100</button>
+            <button id="modPlusBtn" type="button" class="die-rack-btn" data-mod="1" dir="ltr">+1</button>
+          </div>
+        </div>
+
+        <div class="block-group border-top">
+          <span class="group-heading" data-text="presetsTitle">Common tabletop presets</span>
+          <div id="presetFormulaGroup" class="preset-grid" role="group" aria-label="Formula presets">
+            <button id="preCheck" type="button" class="chip-btn" data-formula="1d20" data-dc="10">
+              <strong dir="ltr">1d20</strong>
+              <small data-text="preCheckDesc">Flat check</small>
+            </button>
+            <button id="preAdv" type="button" class="chip-btn is-active" data-formula="2d20kh1 + 5" data-dc="15">
+              <strong dir="ltr">2d20kh1+5</strong>
+              <small data-text="preAdvDesc">Advantage</small>
+            </button>
+            <button id="preDis" type="button" class="chip-btn" data-formula="2d20kl1 + 2" data-dc="12">
+              <strong dir="ltr">2d20kl1+2</strong>
+              <small data-text="preDisDesc">Disadvantage</small>
+            </button>
+            <button id="preStat" type="button" class="chip-btn" data-formula="4d6dl1" data-dc="14">
+              <strong dir="ltr">4d6dl1</strong>
+              <small data-text="preStatDesc">Ability score</small>
+            </button>
+            <button id="preDmg" type="button" class="chip-btn" data-formula="2d6 + 3" data-dc="10">
+              <strong dir="ltr">2d6+3</strong>
+              <small data-text="preDmgDesc">Damage</small>
+            </button>
+            <button id="prePct" type="button" class="chip-btn" data-formula="1d100" data-dc="50">
+              <strong dir="ltr">1d100</strong>
+              <small data-text="prePctDesc">Percentile</small>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <p class="guide-intro" data-text="guideIntro">Rolls D4–D100 polyhedral formulas locally with unbiased Web Crypto rejection sampling and computes exact discrete probability distributions.</p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=dice-tray&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appName": "Dice Tray",
+    "shortName": "Dice Tray",
+    "guideIntro": "Rolls D4–D100 polyhedral formulas locally with unbiased Web Crypto rejection sampling and computes exact discrete probability distributions.",
+    "clearLog": "Clear log",
+    "restoreLog": "Restore",
+    "readyToRoll": "Ready to roll",
+    "rollNth": "Roll #{n}",
+    "rollNow": "Roll dice",
+    "rangeStat": "Range {min}..{max}",
+    "meanStat": "Mean {mean}",
+    "targetLabel": "Target ≥",
+    "decTargetAria": "Lower target",
+    "incTargetAria": "Raise target",
+    "approxOnlyBadge": "Exact bounds",
+    "rollLogTitle": "Roll log",
+    "manualCopyHint": "Select and copy manually:",
+    "copyLog": "Copy log",
+    "exportCsv": "CSV",
+    "builderAria": "Dice formula builder",
+    "formulaLabel": "Dice formula",
+    "clearFormula": "Reset",
+    "formulaSyntaxHint": "Supports +/−, kh (keep highest), kl (keep lowest), dl (drop lowest), e.g. 2d20kh1+5 or 4d6dl1.",
+    "polyRackTitle": "Tap to add polyhedral die",
+    "dieRackAria": "Polyhedral dice",
+    "presetsTitle": "Common tabletop presets",
+    "presetsAria": "Formula presets",
+    "preCheckDesc": "Flat check",
+    "preAdvDesc": "Advantage",
+    "preDisDesc": "Disadvantage",
+    "preStatDesc": "Ability score",
+    "preDmgDesc": "Damage",
+    "prePctDesc": "Percentile",
+    "copiedToast": "Roll log copied.",
+    "copyFailedToast": "Auto-copy unavailable. Copy the selected text below.",
+    "exportedCsvToast": "CSV downloaded.",
+    "csvRoll": "Roll",
+    "csvFormula": "Formula",
+    "csvTotal": "Total",
+    "csvDice": "Dice",
+    "errFormulaSyntax": "Enter a valid dice formula (e.g. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Supports 1 to {max} dice per roll.",
+    "errSidesRange": "Die sides must be from 2 to {max}.",
+    "errKeepRange": "Keep/drop count must be within the rolled dice count.",
+    "errModifierRange": "Modifier must be {max} or less.",
+    "errNoCrypto": "Web Crypto API is unavailable in this browser."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appName": "多面骰盤",
+    "shortName": "多面骰盤",
+    "guideIntro": "於瀏覽器本機以 Web Crypto 拒絕取樣公平投擲 D4–D100 多面骰與優勢／取高去低公式，並即時精算機率分布與達標成功率。",
+    "clearLog": "清空紀錄",
+    "restoreLog": "還原紀錄",
+    "readyToRoll": "等待擲骰",
+    "rollNth": "第 {n} 擲",
+    "rollNow": "擲骰",
+    "rangeStat": "範圍 {min}..{max}",
+    "meanStat": "期望值 {mean}",
+    "targetLabel": "目標 ≥",
+    "decTargetAria": "降低目標值",
+    "incTargetAria": "提高目標值",
+    "approxOnlyBadge": "大骰池範圍",
+    "rollLogTitle": "擲骰紀錄",
+    "manualCopyHint": "請直接複製下方已選取文字：",
+    "copyLog": "複製紀錄",
+    "exportCsv": "下載 CSV",
+    "builderAria": "骰子公式設定",
+    "formulaLabel": "擲骰公式",
+    "clearFormula": "重設",
+    "formulaSyntaxHint": "支援 +/− 加值、kh（取最高）、kl（取最低）、dl（去最低），如 2d20kh1+5 或 4d6dl1。",
+    "polyRackTitle": "點擊追加多面骰或加值",
+    "dieRackAria": "多面骰快捷列",
+    "presetsTitle": "常用桌遊／TRPG 公式",
+    "presetsAria": "常用公式範本",
+    "preCheckDesc": "標準檢定",
+    "preAdvDesc": "優勢檢定",
+    "preDisDesc": "劣勢檢定",
+    "preStatDesc": "角色屬性骰",
+    "preDmgDesc": "傷害計算",
+    "prePctDesc": "百面檢定",
+    "copiedToast": "已複製擲骰紀錄。",
+    "copyFailedToast": "無法自動複製，請直接複製下方已選取文字。",
+    "exportedCsvToast": "已下載 CSV。",
+    "csvRoll": "次序",
+    "csvFormula": "公式",
+    "csvTotal": "總和",
+    "csvDice": "各骰明細",
+    "errFormulaSyntax": "請輸入有效的骰子公式（例：2d20kh1+5、3d6+2、d100）。",
+    "errDiceCount": "單次擲骰總數須介於 1 至 {max} 顆之間。",
+    "errSidesRange": "骰子面數須介於 2 至 {max} 面之間。",
+    "errKeepRange": "取留／捨棄顆數須小於或符合該組骰子數。",
+    "errModifierRange": "加減修正值請勿超過 {max}。",
+    "errNoCrypto": "此瀏覽器環境無法使用 Web Crypto 安全亂數。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appName": "多面骰盘",
+    "shortName": "多面骰盘",
+    "guideIntro": "在浏览器本地使用 Web Crypto 拒绝采样公平投掷 D4–D100 多面骰与优势／取高去低公式，并实时精算概率分布与达标成功率。",
+    "clearLog": "清空记录",
+    "restoreLog": "恢复记录",
+    "readyToRoll": "等待掷骰",
+    "rollNth": "第 {n} 掷",
+    "rollNow": "掷骰",
+    "rangeStat": "范围 {min}..{max}",
+    "meanStat": "期望值 {mean}",
+    "targetLabel": "目标 ≥",
+    "decTargetAria": "降低目标值",
+    "incTargetAria": "提高目标值",
+    "approxOnlyBadge": "范围预览",
+    "rollLogTitle": "掷骰记录",
+    "manualCopyHint": "请直接复制下方已选中的文本：",
+    "copyLog": "复制记录",
+    "exportCsv": "下载 CSV",
+    "builderAria": "骰子公式设置",
+    "formulaLabel": "掷骰公式",
+    "clearFormula": "重置",
+    "formulaSyntaxHint": "支持 +/− 修正、kh（取最高）、kl（取最低）、dl（去最低），如 2d20kh1+5 或 4d6dl1。",
+    "polyRackTitle": "点击追加多面骰或修正值",
+    "dieRackAria": "多面骰快捷栏",
+    "presetsTitle": "常用跑团／桌游公式",
+    "presetsAria": "公式预设",
+    "preCheckDesc": "普通检定",
+    "preAdvDesc": "优势检定",
+    "preDisDesc": "劣势检定",
+    "preStatDesc": "属性生成",
+    "preDmgDesc": "伤害掷骰",
+    "prePctDesc": "百面检定",
+    "copiedToast": "已复制掷骰记录。",
+    "copyFailedToast": "无法自动复制，请手动复制下方选中文本。",
+    "exportedCsvToast": "已下载 CSV。",
+    "csvRoll": "次序",
+    "csvFormula": "公式",
+    "csvTotal": "总和",
+    "csvDice": "骰面明细",
+    "errFormulaSyntax": "请输入有效的骰子公式（如 2d20kh1+5、3d6+2、d100）。",
+    "errDiceCount": "单次掷骰总数须在 1 至 {max} 颗之间。",
+    "errSidesRange": "骰子面数须在 2 至 {max} 面之间。",
+    "errKeepRange": "保留或舍弃数量超出该项骰子颗数。",
+    "errModifierRange": "修正值不能超过 {max}。",
+    "errNoCrypto": "当前浏览器环境不支持 Web Crypto 安全随机数。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+    "share": "共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクを共有またはコピーできませんでした。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appName": "多面ダイストレイ",
+    "shortName": "多面ダイス",
+    "guideIntro": "Web Crypto の棄却サンプリングで D4〜D100 の多面ダイスや有利・上位採用式を公平に振り、厳密な確率分布と目標達成率を計算します。",
+    "clearLog": "履歴クリア",
+    "restoreLog": "履歴を復元",
+    "readyToRoll": "ロール待機中",
+    "rollNth": "{n} 回目",
+    "rollNow": "ダイスを振る",
+    "rangeStat": "範囲 {min}..{max}",
+    "meanStat": "期待値 {mean}",
+    "targetLabel": "目標 ≥",
+    "decTargetAria": "目標値を下げる",
+    "incTargetAria": "目標値を上げる",
+    "approxOnlyBadge": "範囲表示",
+    "rollLogTitle": "ロール履歴",
+    "manualCopyHint": "以下のテキストを手動でコピーしてください：",
+    "copyLog": "履歴コピー",
+    "exportCsv": "CSV 保存",
+    "builderAria": "ダイス式の作成",
+    "formulaLabel": "ダイス式",
+    "clearFormula": "リセット",
+    "formulaSyntaxHint": "+/− 補正、kh（上位採用）、kl（下位採用）、dl（最低除外）に対応（例：2d20kh1+5、4d6dl1）。",
+    "polyRackTitle": "タップしてダイスを追加",
+    "dieRackAria": "多面ダイス一覧",
+    "presetsTitle": "定番テーブルトーク式",
+    "presetsAria": "プリセット式",
+    "preCheckDesc": "通常判定",
+    "preAdvDesc": "有利判定",
+    "preDisDesc": "不利判定",
+    "preStatDesc": "能力値作成",
+    "preDmgDesc": "ダメージ",
+    "prePctDesc": "100面判定",
+    "copiedToast": "ロール履歴をコピーしました。",
+    "copyFailedToast": "自動コピーできません。下のテキストをコピーしてください。",
+    "exportedCsvToast": "CSV を保存しました。",
+    "csvRoll": "回数",
+    "csvFormula": "ダイス式",
+    "csvTotal": "合計",
+    "csvDice": "出目内訳",
+    "errFormulaSyntax": "有効なダイス式を入力してください（例：2d20kh1+5、3d6+2、d100）。",
+    "errDiceCount": "一度に振れる個数は 1〜{max} 個です。",
+    "errSidesRange": "面数は 2〜{max} の範囲で指定してください。",
+    "errKeepRange": "採用・除外数はダイス個数以内で指定してください。",
+    "errModifierRange": "補正値は {max} 以下にしてください。",
+    "errNoCrypto": "このブラウザでは Web Crypto API を利用できません。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
+    "share": "공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appName": "다면체 주사위 트레이",
+    "shortName": "다면체 주사위",
+    "guideIntro": "Web Crypto 기각 샘플링으로 D4~D100 다면체 주사위와 이점/상위 선택 공식을 공정하게 굴리고 정확한 확률 분포와 성공률을 계산합니다.",
+    "clearLog": "기록 비우기",
+    "restoreLog": "기록 복원",
+    "readyToRoll": "굴리기 대기",
+    "rollNth": "{n}번째 굴림",
+    "rollNow": "주사위 굴리기",
+    "rangeStat": "범위 {min}..{max}",
+    "meanStat": "기댓값 {mean}",
+    "targetLabel": "목표 ≥",
+    "decTargetAria": "목표값 낮추기",
+    "incTargetAria": "목표값 높이기",
+    "approxOnlyBadge": "범위 요약",
+    "rollLogTitle": "굴림 기록",
+    "manualCopyHint": "아래 선택된 텍스트를 직접 복사하세요:",
+    "copyLog": "기록 복사",
+    "exportCsv": "CSV 저장",
+    "builderAria": "주사위 공식 설정",
+    "formulaLabel": "주사위 공식",
+    "clearFormula": "초기화",
+    "formulaSyntaxHint": "+/− 보정, kh(최고값 유지), kl(최저값 유지), dl(최저 제외) 지원 (예: 2d20kh1+5, 4d6dl1).",
+    "polyRackTitle": "탭하여 다면체 주사위 추가",
+    "dieRackAria": "다면체 주사위 버튼",
+    "presetsTitle": "자주 쓰는 TRPG 프리셋",
+    "presetsAria": "공식 프리셋",
+    "preCheckDesc": "기본 판정",
+    "preAdvDesc": "이점 판정",
+    "preDisDesc": "불리 판정",
+    "preStatDesc": "능력치 생성",
+    "preDmgDesc": "피해량 굴림",
+    "prePctDesc": "백분율 판정",
+    "copiedToast": "굴림 기록을 복사했습니다.",
+    "copyFailedToast": "자동 복사 불가. 아래 텍스트를 직접 복사하세요.",
+    "exportedCsvToast": "CSV를 다운로드했습니다.",
+    "csvRoll": "순번",
+    "csvFormula": "공식",
+    "csvTotal": "합계",
+    "csvDice": "주사위 상세",
+    "errFormulaSyntax": "올바른 주사위 공식을 입력하세요 (예: 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "한 번에 1~{max}개까지 굴릴 수 있습니다.",
+    "errSidesRange": "주사위 면 수는 2~{max} 사이여야 합니다.",
+    "errKeepRange": "유지/제외 개수가 주사위 수와 맞지 않습니다.",
+    "errModifierRange": "보정값은 {max} 이하여야 합니다.",
+    "errNoCrypto": "이 브라우저에서 Web Crypto API를 사용할 수 없습니다."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appName": "Bandeja de dados",
+    "shortName": "Dados RPG",
+    "guideIntro": "Lanza dados poliédricos D4–D100 y fórmulas con ventaja localmente mediante Web Crypto imparcial y calcula la distribución exacta de probabilidad.",
+    "clearLog": "Borrar",
+    "restoreLog": "Restaurar",
+    "readyToRoll": "Listo para tirar",
+    "rollNth": "Tirada #{n}",
+    "rollNow": "Tirar dados",
+    "rangeStat": "Rango {min}..{max}",
+    "meanStat": "Media {mean}",
+    "targetLabel": "Meta ≥",
+    "decTargetAria": "Bajar meta",
+    "incTargetAria": "Subir meta",
+    "approxOnlyBadge": "Rango exacto",
+    "rollLogTitle": "Historial",
+    "manualCopyHint": "Selecciona y copia manualmente:",
+    "copyLog": "Copiar registro",
+    "exportCsv": "CSV",
+    "builderAria": "Constructor de fórmulas",
+    "formulaLabel": "Fórmula de dados",
+    "clearFormula": "Reiniciar",
+    "formulaSyntaxHint": "Admite +/−, kh (guardar mayor), kl (guardar menor), dl (descartar menor), ej. 2d20kh1+5.",
+    "polyRackTitle": "Toca para añadir dado",
+    "dieRackAria": "Dados poliédricos",
+    "presetsTitle": "Preajustes de mesa",
+    "presetsAria": "Preajustes de fórmulas",
+    "preCheckDesc": "Tirada simple",
+    "preAdvDesc": "Ventaja",
+    "preDisDesc": "Desventaja",
+    "preStatDesc": "Atributo",
+    "preDmgDesc": "Daño",
+    "prePctDesc": "Percentil",
+    "copiedToast": "Historial copiado.",
+    "copyFailedToast": "Copia automática no disponible. Copia el texto de abajo.",
+    "exportedCsvToast": "CSV descargado.",
+    "csvRoll": "Tirada",
+    "csvFormula": "Fórmula",
+    "csvTotal": "Total",
+    "csvDice": "Dados",
+    "errFormulaSyntax": "Introduce una fórmula válida (ej. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Admite de 1 a {max} dados por tirada.",
+    "errSidesRange": "Las caras deben estar entre 2 y {max}.",
+    "errKeepRange": "La cantidad a guardar/descartar supera los dados lanzados.",
+    "errModifierRange": "El modificador no debe superar {max}.",
+    "errNoCrypto": "Web Crypto API no disponible."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appName": "Bandeja de dados",
+    "shortName": "Dados RPG",
+    "guideIntro": "Rola fórmulas de dados poliédricos D4–D100 localmente com Web Crypto imparcial e calcula a distribuição exata de probabilidade.",
+    "clearLog": "Limpar",
+    "restoreLog": "Restaurar",
+    "readyToRoll": "Pronto para rolar",
+    "rollNth": "Rolagem #{n}",
+    "rollNow": "Rolar dados",
+    "rangeStat": "Faixa {min}..{max}",
+    "meanStat": "Média {mean}",
+    "targetLabel": "Alvo ≥",
+    "decTargetAria": "Diminuir alvo",
+    "incTargetAria": "Aumentar alvo",
+    "approxOnlyBadge": "Limites",
+    "rollLogTitle": "Histórico",
+    "manualCopyHint": "Selecione e copie manualmente:",
+    "copyLog": "Copiar log",
+    "exportCsv": "CSV",
+    "builderAria": "Construtor de fórmulas",
+    "formulaLabel": "Fórmula de dados",
+    "clearFormula": "Redefinir",
+    "formulaSyntaxHint": "Suporta +/−, kh (manter maior), kl (manter menor), dl (descartar menor), ex.: 2d20kh1+5.",
+    "polyRackTitle": "Toque para adicionar dado",
+    "dieRackAria": "Dados poliédricos",
+    "presetsTitle": "Predefinições de RPG",
+    "presetsAria": "Fórmulas prontas",
+    "preCheckDesc": "Teste simples",
+    "preAdvDesc": "Vantagem",
+    "preDisDesc": "Desvantagem",
+    "preStatDesc": "Atributo",
+    "preDmgDesc": "Dano",
+    "prePctDesc": "Percentil",
+    "copiedToast": "Histórico copiado.",
+    "copyFailedToast": "Cópia automática indisponível. Copie o texto abaixo.",
+    "exportedCsvToast": "CSV baixado.",
+    "csvRoll": "Rolagem",
+    "csvFormula": "Fórmula",
+    "csvTotal": "Total",
+    "csvDice": "Dados",
+    "errFormulaSyntax": "Digite uma fórmula válida (ex.: 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Suporta de 1 a {max} dados por rolagem.",
+    "errSidesRange": "Os lados devem ser de 2 a {max}.",
+    "errKeepRange": "A quantidade mantida/descartada excede os dados rolados.",
+    "errModifierRange": "O modificador deve ser {max} ou menos.",
+    "errNoCrypto": "Web Crypto API indisponível."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "moreApps": "Plus d’apps de TaiOne ↗",
+    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
+    "share": "Partager",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Impossible de partager ou de copier le lien.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appName": "Plateau de dés",
+    "shortName": "Dés JdR",
+    "guideIntro": "Lance des formules de dés polyédriques D4–D100 localement via Web Crypto sans biais et calcule la distribution exacte des probabilités.",
+    "clearLog": "Effacer",
+    "restoreLog": "Restaurer",
+    "readyToRoll": "Prêt à lancer",
+    "rollNth": "Jet n°{n}",
+    "rollNow": "Lancer les dés",
+    "rangeStat": "Plage {min}..{max}",
+    "meanStat": "Moy. {mean}",
+    "targetLabel": "Seuil ≥",
+    "decTargetAria": "Baisser le seuil",
+    "incTargetAria": "Monter le seuil",
+    "approxOnlyBadge": "Bornes",
+    "rollLogTitle": "Journal des jets",
+    "manualCopyHint": "Sélectionnez et copiez manuellement :",
+    "copyLog": "Copier le journal",
+    "exportCsv": "CSV",
+    "builderAria": "Éditeur de formule",
+    "formulaLabel": "Formule de dés",
+    "clearFormula": "Réinit.",
+    "formulaSyntaxHint": "Gère +/−, kh (garder haut), kl (garder bas), dl (jeter bas), ex. 2d20kh1+5 ou 4d6dl1.",
+    "polyRackTitle": "Ajouter un dé polyédrique",
+    "dieRackAria": "Dés polyédriques",
+    "presetsTitle": "Préréglages jeu de rôle",
+    "presetsAria": "Formules prédéfinies",
+    "preCheckDesc": "Jet standard",
+    "preAdvDesc": "Avantage",
+    "preDisDesc": "Désavantage",
+    "preStatDesc": "Caractéristique",
+    "preDmgDesc": "Dégâts",
+    "prePctDesc": "Pourcentage",
+    "copiedToast": "Journal copié.",
+    "copyFailedToast": "Copie auto indisponible. Copiez le texte ci-dessous.",
+    "exportedCsvToast": "CSV téléchargé.",
+    "csvRoll": "Jet",
+    "csvFormula": "Formule",
+    "csvTotal": "Total",
+    "csvDice": "Dés",
+    "errFormulaSyntax": "Saisissez une formule valide (ex. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Prend en charge de 1 à {max} dés par jet.",
+    "errSidesRange": "Le nombre de faces doit être entre 2 et {max}.",
+    "errKeepRange": "Le nombre gardé/écarté dépasse le nombre de dés.",
+    "errModifierRange": "Le modificateur ne doit pas dépasser {max}.",
+    "errNoCrypto": "L’API Web Crypto n’est pas disponible."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appName": "Würfelbrett",
+    "shortName": "Würfel",
+    "guideIntro": "Würfelt polyedrische Formeln (W4–W100) lokal per Web Crypto ohne Verzerrung und berechnet die exakte Wahrscheinlichkeitsverteilung.",
+    "clearLog": "Leeren",
+    "restoreLog": "Wiederherst.",
+    "readyToRoll": "Bereit zum Wurf",
+    "rollNth": "Wurf #{n}",
+    "rollNow": "Würfeln",
+    "rangeStat": "Bereich {min}..{max}",
+    "meanStat": "Ø {mean}",
+    "targetLabel": "Ziel ≥",
+    "decTargetAria": "Zielwert senken",
+    "incTargetAria": "Zielwert erhöhen",
+    "approxOnlyBadge": "Grenzen",
+    "rollLogTitle": "Wurfprotokoll",
+    "manualCopyHint": "Unten manuell kopieren:",
+    "copyLog": "Protokoll",
+    "exportCsv": "CSV",
+    "builderAria": "Würfelformel-Editor",
+    "formulaLabel": "Würfelformel",
+    "clearFormula": "Reset",
+    "formulaSyntaxHint": "Unterstützt +/−, kh (höchste behalten), kl (niedrigste), dl (niedrigste streichen), z. B. 2d20kh1+5.",
+    "polyRackTitle": "Tippen zum Hinzufügen",
+    "dieRackAria": "Polyedrische Würfel",
+    "presetsTitle": "Rollenspiel-Vorlagen",
+    "presetsAria": "Formelvorlagen",
+    "preCheckDesc": "Standardprobe",
+    "preAdvDesc": "Vorteil",
+    "preDisDesc": "Nachteil",
+    "preStatDesc": "Attributwurf",
+    "preDmgDesc": "Schaden",
+    "prePctDesc": "Prozentwurf",
+    "copiedToast": "Protokoll kopiert.",
+    "copyFailedToast": "Automatisches Kopieren nicht möglich. Text unten kopieren.",
+    "exportedCsvToast": "CSV heruntergeladen.",
+    "csvRoll": "Wurf",
+    "csvFormula": "Formel",
+    "csvTotal": "Summe",
+    "csvDice": "Würfel",
+    "errFormulaSyntax": "Gültige Formel eingeben (z. B. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "1 bis {max} Würfel pro Wurf unterstützt.",
+    "errSidesRange": "Seitenzahl muss zwischen 2 und {max} liegen.",
+    "errKeepRange": "Behalten/Streichen muss innerhalb der Würfelanzahl liegen.",
+    "errModifierRange": "Modifikator darf maximal {max} betragen.",
+    "errNoCrypto": "Web Crypto API ist nicht verfügbar."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "share": "Condividi",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appName": "Vassoio dadi",
+    "shortName": "Dadi GdR",
+    "guideIntro": "Lancia dadi poliedrici D4–D100 e formule con vantaggio localmente tramite Web Crypto imparziale e calcola l’esatta distribuzione di probabilità.",
+    "clearLog": "Svuota",
+    "restoreLog": "Ripristina",
+    "readyToRoll": "Pronto al tiro",
+    "rollNth": "Tiro #{n}",
+    "rollNow": "Lancia i dadi",
+    "rangeStat": "Intervallo {min}..{max}",
+    "meanStat": "Media {mean}",
+    "targetLabel": "Soglia ≥",
+    "decTargetAria": "Abbassa soglia",
+    "incTargetAria": "Alza soglia",
+    "approxOnlyBadge": "Limiti",
+    "rollLogTitle": "Storico tiri",
+    "manualCopyHint": "Seleziona e copia manualmente:",
+    "copyLog": "Copia storico",
+    "exportCsv": "CSV",
+    "builderAria": "Costruttore formula",
+    "formulaLabel": "Formula dadi",
+    "clearFormula": "Reset",
+    "formulaSyntaxHint": "Supporta +/−, kh (tieni alti), kl (tieni bassi), dl (scarta bassi), es. 2d20kh1+5 o 4d6dl1.",
+    "polyRackTitle": "Tocca per aggiungere dado",
+    "dieRackAria": "Dadi poliedrici",
+    "presetsTitle": "Preset da tavolo",
+    "presetsAria": "Formule predefinite",
+    "preCheckDesc": "Prova base",
+    "preAdvDesc": "Vantaggio",
+    "preDisDesc": "Svantaggio",
+    "preStatDesc": "Caratteristica",
+    "preDmgDesc": "Danni",
+    "prePctDesc": "Percentile",
+    "copiedToast": "Storico copiato.",
+    "copyFailedToast": "Copia automatica non disponibile. Copia il testo sotto.",
+    "exportedCsvToast": "CSV scaricato.",
+    "csvRoll": "Tiro",
+    "csvFormula": "Formula",
+    "csvTotal": "Totale",
+    "csvDice": "Dadi",
+    "errFormulaSyntax": "Inserisci una formula valida (es. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Supporta da 1 a {max} dadi per tiro.",
+    "errSidesRange": "Le facce devono essere tra 2 e {max}.",
+    "errKeepRange": "Il conteggio tieni/scarta supera i dadi tirati.",
+    "errModifierRange": "Il modificatore non può superare {max}.",
+    "errNoCrypto": "Web Crypto API non disponibile."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "share": "Поделиться",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appName": "Лоток для кубиков",
+    "shortName": "Кубики D20",
+    "guideIntro": "Локально бросает многогранные кости D4–D100 и формулы с преимуществом через Web Crypto и строит точное распределение вероятностей.",
+    "clearLog": "Очистить",
+    "restoreLog": "Вернуть",
+    "readyToRoll": "Готово к броску",
+    "rollNth": "Бросок №{n}",
+    "rollNow": "Бросить кости",
+    "rangeStat": "Диапазон {min}..{max}",
+    "meanStat": "Сред. {mean}",
+    "targetLabel": "Цель ≥",
+    "decTargetAria": "Снизить цель",
+    "incTargetAria": "Повысить цель",
+    "approxOnlyBadge": "Границы",
+    "rollLogTitle": "Журнал бросков",
+    "manualCopyHint": "Выделите и скопируйте вручную:",
+    "copyLog": "Копировать",
+    "exportCsv": "CSV",
+    "builderAria": "Конструктор формулы",
+    "formulaLabel": "Формула броска",
+    "clearFormula": "Сброс",
+    "formulaSyntaxHint": "Поддержка +/−, kh (лучшие), kl (худшие), dl (отбросить низшие), напр. 2d20kh1+5, 4d6dl1.",
+    "polyRackTitle": "Нажмите, чтобы добавить кость",
+    "dieRackAria": "Многогранные кости",
+    "presetsTitle": "Готовые шаблоны НРИ",
+    "presetsAria": "Шаблоны формул",
+    "preCheckDesc": "Проверка",
+    "preAdvDesc": "Преимущество",
+    "preDisDesc": "Помеха",
+    "preStatDesc": "Характеристика",
+    "preDmgDesc": "Урон",
+    "prePctDesc": "Процентный",
+    "copiedToast": "Журнал скопирован.",
+    "copyFailedToast": "Автокопирование недоступно. Скопируйте текст ниже.",
+    "exportedCsvToast": "CSV сохранён.",
+    "csvRoll": "Бросок",
+    "csvFormula": "Формула",
+    "csvTotal": "Итог",
+    "csvDice": "Кости",
+    "errFormulaSyntax": "Введите корректную формулу (напр. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "От 1 до {max} костей за бросок.",
+    "errSidesRange": "Число граней от 2 до {max}.",
+    "errKeepRange": "Число оставляемых костей вне допустимого диапазона.",
+    "errModifierRange": "Модификатор не более {max}.",
+    "errNoCrypto": "Web Crypto API недоступен."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "moreApps": "TaiOne’un diğer uygulamaları ↗",
+    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
+    "share": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appName": "Çok Yüzlü Zar",
+    "shortName": "Zar Tepsisi",
+    "guideIntro": "D4–D100 çok yüzlü zar formüllerini Web Crypto ile yerel ve adil biçimde atar; tam olasılık dağılımını ve hedef başarı yüzdesini hesaplar.",
+    "clearLog": "Temizle",
+    "restoreLog": "Geri yükle",
+    "readyToRoll": "Atışa hazır",
+    "rollNth": "{n}. atış",
+    "rollNow": "Zarları at",
+    "rangeStat": "Aralık {min}..{max}",
+    "meanStat": "Ort. {mean}",
+    "targetLabel": "Hedef ≥",
+    "decTargetAria": "Hedefi düşür",
+    "incTargetAria": "Hedefi artır",
+    "approxOnlyBadge": "Sınırlar",
+    "rollLogTitle": "Atış geçmişi",
+    "manualCopyHint": "Aşağıdan manuel kopyalayın:",
+    "copyLog": "Kopyala",
+    "exportCsv": "CSV",
+    "builderAria": "Zar formülü oluşturucu",
+    "formulaLabel": "Zar formülü",
+    "clearFormula": "Sıfırla",
+    "formulaSyntaxHint": "+/−, kh (en yüksek tut), kl (en düşük tut), dl (en düşük at) destekler, örn. 2d20kh1+5.",
+    "polyRackTitle": "Zar eklemek için dokunun",
+    "dieRackAria": "Çok yüzlü zarlar",
+    "presetsTitle": "Masaüstü RPG şablonları",
+    "presetsAria": "Formül şablonları",
+    "preCheckDesc": "Düz kontrol",
+    "preAdvDesc": "Avantaj",
+    "preDisDesc": "Dezavantaj",
+    "preStatDesc": "Yetenek puanı",
+    "preDmgDesc": "Hasar",
+    "prePctDesc": "Yüzdelik",
+    "copiedToast": "Atış geçmişi kopyalandı.",
+    "copyFailedToast": "Otomatik kopyalanamadı. Aşağıdaki metni kopyalayın.",
+    "exportedCsvToast": "CSV indirildi.",
+    "csvRoll": "Atış",
+    "csvFormula": "Formül",
+    "csvTotal": "Toplam",
+    "csvDice": "Zarlar",
+    "errFormulaSyntax": "Geçerli bir zar formülü girin (örn. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Atış başına 1 ile {max} zar desteklenir.",
+    "errSidesRange": "Yüz sayısı 2 ile {max} arasında olmalıdır.",
+    "errKeepRange": "Tutulan/atılan zar sayısı toplam zarla uyumlu olmalıdır.",
+    "errModifierRange": "Sabit ekleme en fazla {max} olabilir.",
+    "errNoCrypto": "Web Crypto API kullanılamıyor."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
+    "share": "مشاركة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appName": "صينية النرد المتعدد",
+    "shortName": "نرد متعدد",
+    "guideIntro": "يرمي نرد D4–D100 المتعدد الأوجه وصيغ الأفضلية محليًا بعدالة عبر Web Crypto ويحسب التوزيع الاحتمالي الدقيق ونسبة النجاح.",
+    "clearLog": "مسح السجل",
+    "restoreLog": "استعادة",
+    "readyToRoll": "جاهز للرمي",
+    "rollNth": "الرمية #{n}",
+    "rollNow": "ارمِ النرد",
+    "rangeStat": "المدى {min}..{max}",
+    "meanStat": "المتوسط {mean}",
+    "targetLabel": "الهدف ≥",
+    "decTargetAria": "خفض الهدف",
+    "incTargetAria": "رفع الهدف",
+    "approxOnlyBadge": "حدود المدى",
+    "rollLogTitle": "سجل الرميات",
+    "manualCopyHint": "انسخ النص المحدد أدناه يدويًا:",
+    "copyLog": "نسخ السجل",
+    "exportCsv": "CSV",
+    "builderAria": "منشئ صيغة النرد",
+    "formulaLabel": "صيغة النرد",
+    "clearFormula": "إعادة ضبط",
+    "formulaSyntaxHint": "يدعم +/− وkh (أعلى) وkl (أدنى) وdl (استبعاد الأدنى)، مثل 2d20kh1+5 أو 4d6dl1.",
+    "polyRackTitle": "اضغط لإضافة نرد متعدد الأوجه",
+    "dieRackAria": "أحجار النرد",
+    "presetsTitle": "صيغ الألعاب الشائعة",
+    "presetsAria": "قوالب الصيغ",
+    "preCheckDesc": "فحص عادي",
+    "preAdvDesc": "أفضلية",
+    "preDisDesc": "أفضلية عكسية",
+    "preStatDesc": "سمة شخصية",
+    "preDmgDesc": "ضرر",
+    "prePctDesc": "نسبة مئوية",
+    "copiedToast": "تم نسخ السجل.",
+    "copyFailedToast": "تعذر النسخ التلقائي. انسخ النص أدناه.",
+    "exportedCsvToast": "تم تنزيل CSV.",
+    "csvRoll": "رمية",
+    "csvFormula": "الصيغة",
+    "csvTotal": "المجموع",
+    "csvDice": "التفاصيل",
+    "errFormulaSyntax": "أدخل صيغة نرد صالحة (مثل 2d20kh1+5 أو 3d6+2 أو d100).",
+    "errDiceCount": "يدعم من 1 إلى {max} حجر نرد في الرمية.",
+    "errSidesRange": "عدد الأوجه يجب أن يكون بين 2 و{max}.",
+    "errKeepRange": "عدد الاحتفاظ أو الاستبعاد خارج نطاق النرد.",
+    "errModifierRange": "المُعدِّل يجب ألا يتجاوز {max}.",
+    "errNoCrypto": "واجهة Web Crypto غير متوفرة."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appName": "बहुफलकीय पासा ट्रे",
+    "shortName": "पासा ट्रे",
+    "guideIntro": "Web Crypto निष्पक्ष सैंपलिंग से D4–D100 बहुफलकीय पासे और एडवांटेज फ़ॉर्मूले रोल करता है तथा सटीक प्रायिकता वितरण की गणना करता है।",
+    "clearLog": "लॉग साफ़",
+    "restoreLog": "वापस लाएँ",
+    "readyToRoll": "रोल के लिए तैयार",
+    "rollNth": "रोल #{n}",
+    "rollNow": "पासा फेंकें",
+    "rangeStat": "सीमा {min}..{max}",
+    "meanStat": "औसत {mean}",
+    "targetLabel": "लक्ष्य ≥",
+    "decTargetAria": "लक्ष्य घटाएँ",
+    "incTargetAria": "लक्ष्य बढ़ाएँ",
+    "approxOnlyBadge": "सीमा",
+    "rollLogTitle": "रोल लॉग",
+    "manualCopyHint": "नीचे चयनित टेक्स्ट कॉपी करें:",
+    "copyLog": "लॉग कॉपी",
+    "exportCsv": "CSV",
+    "builderAria": "पासा फ़ॉर्मूला बिल्डर",
+    "formulaLabel": "पासा फ़ॉर्मूला",
+    "clearFormula": "रीसेट",
+    "formulaSyntaxHint": "+/−, kh (उच्चतम रखें), kl (न्यूनतम रखें), dl (न्यूनतम छोड़ें) समर्थित, जैसे 2d20kh1+5।",
+    "polyRackTitle": "पासा जोड़ने के लिए टैप करें",
+    "dieRackAria": "बहुफलकीय पासे",
+    "presetsTitle": "सामान्य टेबलटॉप प्रीसेट",
+    "presetsAria": "फ़ॉर्मूला प्रीसेट",
+    "preCheckDesc": "सामान्य जाँच",
+    "preAdvDesc": "एडवांटेज",
+    "preDisDesc": "डिसएडवांटेज",
+    "preStatDesc": "क्षमता स्कोर",
+    "preDmgDesc": "डैमेज रोल",
+    "prePctDesc": "प्रतिशत",
+    "copiedToast": "रोल लॉग कॉपी हो गया।",
+    "copyFailedToast": "ऑटो-कॉपी उपलब्ध नहीं है। नीचे से टेक्स्ट कॉपी करें।",
+    "exportedCsvToast": "CSV डाउनलोड हो गया।",
+    "csvRoll": "रोल",
+    "csvFormula": "फ़ॉर्मूला",
+    "csvTotal": "कुल",
+    "csvDice": "पासे",
+    "errFormulaSyntax": "मान्य पासा फ़ॉर्मूला लिखें (जैसे 2d20kh1+5, 3d6+2, d100)।",
+    "errDiceCount": "प्रति रोल 1 से {max} पासे समर्थित हैं।",
+    "errSidesRange": "पासे के फलक 2 से {max} के बीच होने चाहिए।",
+    "errKeepRange": "रखने/छोड़ने की संख्या पासों की संख्या के भीतर होनी चाहिए।",
+    "errModifierRange": "संशोधक {max} या उससे कम होना चाहिए।",
+    "errNoCrypto": "Web Crypto API उपलब्ध नहीं है।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
+    "share": "শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appName": "বহুতল ডাইস ট্রে",
+    "shortName": "ডাইস ট্রে",
+    "guideIntro": "Web Crypto নিরপেক্ষ স্যাম্পলিংয়ে D4–D100 বহুতল ডাইস ও অ্যাডভান্টেজ ফর্মুলা রোল করে এবং সঠিক সম্ভাব্যতা বিন্যাস হিসাব করে।",
+    "clearLog": "লগ মুছুন",
+    "restoreLog": "পুনরুদ্ধার",
+    "readyToRoll": "রোলের জন্য প্রস্তুত",
+    "rollNth": "রোল #{n}",
+    "rollNow": "ডাইস রোল করুন",
+    "rangeStat": "পরিসর {min}..{max}",
+    "meanStat": "গড় {mean}",
+    "targetLabel": "লক্ষ্য ≥",
+    "decTargetAria": "লক্ষ্য কমান",
+    "incTargetAria": "লক্ষ্য বাড়ান",
+    "approxOnlyBadge": "সীমা",
+    "rollLogTitle": "রোল লগ",
+    "manualCopyHint": "নিচের টেক্সট ম্যানুয়ালি কপি করুন:",
+    "copyLog": "লগ কপি",
+    "exportCsv": "CSV",
+    "builderAria": "ডাইস ফর্মুলা নির্মাতা",
+    "formulaLabel": "ডাইস ফর্মুলা",
+    "clearFormula": "রিসেট",
+    "formulaSyntaxHint": "+/−, kh (সর্বোচ্চ রাখুন), kl (সর্বনিম্ন রাখুন), dl (সর্বনিম্ন বাদ) সমর্থিত, যেমন 2d20kh1+5।",
+    "polyRackTitle": "ডাইস যোগ করতে ট্যাপ করুন",
+    "dieRackAria": "বহুতল ডাইস",
+    "presetsTitle": "জনপ্রিয় টেবিলটপ প্রিসেট",
+    "presetsAria": "ফর্মুলা প্রিসেট",
+    "preCheckDesc": "সাধারণ চেক",
+    "preAdvDesc": "অ্যাডভান্টেজ",
+    "preDisDesc": "ডিসঅ্যাডভান্টেজ",
+    "preStatDesc": "অ্যাবিলিটি স্কোর",
+    "preDmgDesc": "ড্যামেজ",
+    "prePctDesc": "শতাংশ",
+    "copiedToast": "রোল লগ কপি হয়েছে।",
+    "copyFailedToast": "অটো-কপি সম্ভব নয়। নিচের টেক্সট কপি করুন।",
+    "exportedCsvToast": "CSV ডাউনলোড হয়েছে।",
+    "csvRoll": "রোল",
+    "csvFormula": "ফর্মুলা",
+    "csvTotal": "মোট",
+    "csvDice": "ডাইস",
+    "errFormulaSyntax": "সঠিক ডাইস ফর্মুলা লিখুন (যেমন 2d20kh1+5, 3d6+2, d100)।",
+    "errDiceCount": "প্রতি রোলে 1 থেকে {max}টি ডাইস সমর্থিত।",
+    "errSidesRange": "ডাইসের তল 2 থেকে {max}-এর মধ্যে হতে হবে।",
+    "errKeepRange": "রাখা/বাদ দেওয়ার সংখ্যা ডাইস সংখ্যার ভেতরে হতে হবে।",
+    "errModifierRange": "মডিফায়ার সর্বোচ্চ {max} হতে পারে।",
+    "errNoCrypto": "Web Crypto API উপলব্ধ নয়।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appName": "Nampan Dadu Poligon",
+    "shortName": "Dadu RPG",
+    "guideIntro": "Melempar rumus dadu poligon D4–D100 secara lokal dengan Web Crypto yang adil serta menghitung distribusi peluang eksak.",
+    "clearLog": "Bersihkan",
+    "restoreLog": "Pulihkan",
+    "readyToRoll": "Siap dilempar",
+    "rollNth": "Lemparan #{n}",
+    "rollNow": "Lempar dadu",
+    "rangeStat": "Rentang {min}..{max}",
+    "meanStat": "Rata {mean}",
+    "targetLabel": "Target ≥",
+    "decTargetAria": "Turunkan target",
+    "incTargetAria": "Naikkan target",
+    "approxOnlyBadge": "Batas",
+    "rollLogTitle": "Riwayat lemparan",
+    "manualCopyHint": "Salin teks di bawah secara manual:",
+    "copyLog": "Salin log",
+    "exportCsv": "CSV",
+    "builderAria": "Pembuat rumus dadu",
+    "formulaLabel": "Rumus dadu",
+    "clearFormula": "Reset",
+    "formulaSyntaxHint": "Mendukung +/−, kh (simpan tertinggi), kl (simpan terendah), dl (buang terendah), mis. 2d20kh1+5.",
+    "polyRackTitle": "Ketuk untuk menambah dadu",
+    "dieRackAria": "Dadu polihedral",
+    "presetsTitle": "Preset permainan meja",
+    "presetsAria": "Preset rumus",
+    "preCheckDesc": "Uji standar",
+    "preAdvDesc": "Advantage",
+    "preDisDesc": "Disadvantage",
+    "preStatDesc": "Skor atribut",
+    "preDmgDesc": "Kerusakan",
+    "prePctDesc": "Persentil",
+    "copiedToast": "Log dadu disalin.",
+    "copyFailedToast": "Salin otomatis gagal. Salin teks di bawah.",
+    "exportedCsvToast": "CSV diunduh.",
+    "csvRoll": "Urutan",
+    "csvFormula": "Rumus",
+    "csvTotal": "Total",
+    "csvDice": "Dadu",
+    "errFormulaSyntax": "Masukkan rumus dadu valid (mis. 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Mendukung 1 hingga {max} dadu per lemparan.",
+    "errSidesRange": "Sisi dadu harus antara 2 hingga {max}.",
+    "errKeepRange": "Jumlah simpan/buang melebihi jumlah dadu.",
+    "errModifierRange": "Modifikator maksimal {max}.",
+    "errNoCrypto": "Web Crypto API tidak tersedia."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appName": "Khay xúc xắc đa diện",
+    "shortName": "Xúc xắc D20",
+    "guideIntro": "Tung công thức xúc xắc đa diện D4–D100 ngay trên trình duyệt bằng Web Crypto công bằng và tính phân phối xác suất chính xác.",
+    "clearLog": "Xóa nhật ký",
+    "restoreLog": "Khôi phục",
+    "readyToRoll": "Sẵn sàng tung",
+    "rollNth": "Lượt #{n}",
+    "rollNow": "Tung xúc xắc",
+    "rangeStat": "Khoảng {min}..{max}",
+    "meanStat": "Kỳ vọng {mean}",
+    "targetLabel": "Mục tiêu ≥",
+    "decTargetAria": "Giảm mục tiêu",
+    "incTargetAria": "Tăng mục tiêu",
+    "approxOnlyBadge": "Giới hạn",
+    "rollLogTitle": "Nhật ký tung",
+    "manualCopyHint": "Sao chép thủ công văn bản bên dưới:",
+    "copyLog": "Chép nhật ký",
+    "exportCsv": "CSV",
+    "builderAria": "Bộ tạo công thức xúc xắc",
+    "formulaLabel": "Công thức xúc xắc",
+    "clearFormula": "Đặt lại",
+    "formulaSyntaxHint": "Hỗ trợ +/−, kh (giữ cao nhất), kl (giữ thấp nhất), dl (bỏ thấp nhất), VD: 2d20kh1+5, 4d6dl1.",
+    "polyRackTitle": "Chạm để thêm xúc xắc đa diện",
+    "dieRackAria": "Xúc xắc đa diện",
+    "presetsTitle": "Mẫu TRPG phổ biến",
+    "presetsAria": "Mẫu công thức",
+    "preCheckDesc": "Kiểm tra thường",
+    "preAdvDesc": "Ưu thế",
+    "preDisDesc": "Bất lợi",
+    "preStatDesc": "Chỉ số nhân vật",
+    "preDmgDesc": "Sát thương",
+    "prePctDesc": "Phần trăm",
+    "copiedToast": "Đã sao chép nhật ký.",
+    "copyFailedToast": "Không thể tự sao chép. Hãy chép văn bản bên dưới.",
+    "exportedCsvToast": "Đã tải xuống CSV.",
+    "csvRoll": "Lượt",
+    "csvFormula": "Công thức",
+    "csvTotal": "Tổng",
+    "csvDice": "Chi tiết",
+    "errFormulaSyntax": "Nhập công thức hợp lệ (VD: 2d20kh1+5, 3d6+2, d100).",
+    "errDiceCount": "Hỗ trợ từ 1 đến {max} viên mỗi lượt.",
+    "errSidesRange": "Số mặt phải từ 2 đến {max}.",
+    "errKeepRange": "Số viên giữ/bỏ vượt quá số xúc xắc tung.",
+    "errModifierRange": "Số cộng trừ tối đa {max}.",
+    "errNoCrypto": "Trình duyệt không hỗ trợ Web Crypto API."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appName": "ถาดลูกเต๋าหลายหน้า",
+    "shortName": "ลูกเต๋า D20",
+    "guideIntro": "ทอยสูตรลูกเต๋าหลายหน้า D4–D100 ในเบราว์เซอร์ด้วย Web Crypto อย่างยุติธรรม พร้อมคำนวณการแจกแจงความน่าจะเป็นและโอกาสผ่านเกณฑ์แบบแม่นยำ",
+    "clearLog": "ล้างบันทึก",
+    "restoreLog": "กู้คืน",
+    "readyToRoll": "พร้อมทอยเต๋า",
+    "rollNth": "ทอยครั้งที่ #{n}",
+    "rollNow": "ทอยลูกเต๋า",
+    "rangeStat": "ช่วง {min}..{max}",
+    "meanStat": "ค่าเฉลี่ย {mean}",
+    "targetLabel": "เป้าหมาย ≥",
+    "decTargetAria": "ลดเป้าหมาย",
+    "incTargetAria": "เพิ่มเป้าหมาย",
+    "approxOnlyBadge": "ขอบเขต",
+    "rollLogTitle": "บันทึกการทอย",
+    "manualCopyHint": "เลือกและคัดลอกข้อความด้านล่าง:",
+    "copyLog": "คัดลอกบันทึก",
+    "exportCsv": "CSV",
+    "builderAria": "ตัวสร้างสูตรลูกเต๋า",
+    "formulaLabel": "สูตรลูกเต๋า",
+    "clearFormula": "รีเซ็ต",
+    "formulaSyntaxHint": "รองรับ +/−, kh (เก็บค่าสูงสุด), kl (เก็บค่าต่ำสุด), dl (ตัดค่าต่ำสุด) เช่น 2d20kh1+5 หรือ 4d6dl1",
+    "polyRackTitle": "แตะเพื่อเพิ่มลูกเต๋าหลายหน้า",
+    "dieRackAria": "ลูกเต๋าหลายหน้า",
+    "presetsTitle": "สูตรบอร์ดเกม / TRPG ยอดนิยม",
+    "presetsAria": "ชุดสูตรสำเร็จ",
+    "preCheckDesc": "ทอยปกติ",
+    "preAdvDesc": "ได้เปรียบ",
+    "preDisDesc": "เสียเปรียบ",
+    "preStatDesc": "สุ่มค่าสถานะ",
+    "preDmgDesc": "ความเสียหาย",
+    "prePctDesc": "เปอร์เซ็นไทล์",
+    "copiedToast": "คัดลอกบันทึกการทอยแล้ว",
+    "copyFailedToast": "คัดลอกอัตโนมัติไม่ได้ โปรดคัดลอกข้อความด้านล่าง",
+    "exportedCsvToast": "ดาวน์โหลด CSV แล้ว",
+    "csvRoll": "ครั้งที่",
+    "csvFormula": "สูตร",
+    "csvTotal": "ผลรวม",
+    "csvDice": "หน้าเต๋า",
+    "errFormulaSyntax": "โปรดกรอกสูตรลูกเต๋าที่ถูกต้อง (เช่น 2d20kh1+5, 3d6+2, d100)",
+    "errDiceCount": "รองรับ 1 ถึง {max} ลูกต่อการทอย",
+    "errSidesRange": "จำนวนหน้าต้องอยู่ระหว่าง 2 ถึง {max}",
+    "errKeepRange": "จำนวนที่เก็บหรือตัดต้องสอดคล้องกับจำนวนลูกเต๋า",
+    "errModifierRange": "ค่าบวกลบต้องไม่เกิน {max}",
+    "errNoCrypto": "เบราว์เซอร์นี้ไม่รองรับ Web Crypto API"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  const MAX_DICE_TOTAL = 100;
+  const MAX_SIDES = 1000;
+  const MAX_MODIFIER = 10000;
+
+  function createCryptoPrng(cryptoApi) {
+    const api = cryptoApi || (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
+    if (!api || typeof api.getRandomValues !== 'function') {
+      const err = new Error('Web Crypto API unavailable');
+      err.code = 'ERR_NO_WEB_CRYPTO';
+      throw err;
+    }
+    const buf = new Uint32Array(256);
+    let idx = buf.length;
+    return function nextU32() {
+      if (idx >= buf.length) {
+        api.getRandomValues(buf);
+        idx = 0;
+      }
+      return buf[idx++] >>> 0;
+    };
+  }
+
+  function randomBelowInt(limit, nextU32) {
+    if (!Number.isInteger(limit) || limit <= 0 || limit > 0x100000000) {
+      throw new RangeError('limit must be an integer in 1..2^32');
+    }
+    if (limit === 1) return 0;
+    const TWO32 = 0x100000000;
+    const maxValid = TWO32 - (TWO32 % limit);
+    while (true) {
+      const r = nextU32() >>> 0;
+      if (r < maxValid) return r % limit;
+    }
+  }
+
+  function normalizeFormulaText(raw) {
+    return String(raw ?? '')
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/[＋]/g, '+')
+      .replace(/[－−–—]/g, '-')
+      .trim();
+  }
+
+  // Parses tabletop formulas such as "2d20kh1+5", "4d6dl1", "3d8 + 1d6 - 2", "d100"
+  function parseDiceFormula(rawInput) {
+    const cleaned = normalizeFormulaText(rawInput).replace(/\s+/g, '');
+    if (!cleaned) {
+      return { ok: false, code: 'ERR_EMPTY_FORMULA' };
+    }
+
+    // Split into signed tokens: (+|-)token
+    const withLeadingSign = /^[+-]/.test(cleaned) ? cleaned : '+' + cleaned;
+    const tokenRegex = /([+-])([^+-]+)/g;
+    const terms = [];
+    let match;
+    let consumed = 0;
+    let totalDice = 0;
+
+    while ((match = tokenRegex.exec(withLeadingSign)) !== null) {
+      if (match.index !== consumed) {
+        return { ok: false, code: 'ERR_SYNTAX' };
+      }
+      consumed += match[0].length;
+      const sign = match[1] === '-' ? -1 : 1;
+      const body = match[2].toLowerCase();
+
+      // Flat integer modifier?
+      if (/^\d+$/.test(body)) {
+        const val = Number(body);
+        if (val > MAX_MODIFIER) {
+          return { ok: false, code: 'ERR_MODIFIER_RANGE', max: MAX_MODIFIER };
+        }
+        terms.push({ kind: 'mod', sign, value: val });
+        continue;
+      }
+
+      // Dice term: [count]d<sides>[(kh|kl|dh|dl)<num>]
+      const dm = /^(\d*)d(\d+)(?:(kh|kl|dh|dl)(\d+))?$/.exec(body);
+      if (!dm) {
+        return { ok: false, code: 'ERR_SYNTAX' };
+      }
+      const count = dm[1] === '' ? 1 : Number(dm[1]);
+      const sides = Number(dm[2]);
+      if (count < 1 || count > MAX_DICE_TOTAL) {
+        return { ok: false, code: 'ERR_DICE_COUNT', max: MAX_DICE_TOTAL };
+      }
+      if (sides < 2 || sides > MAX_SIDES) {
+        return { ok: false, code: 'ERR_SIDES_RANGE', max: MAX_SIDES };
+      }
+      totalDice += count;
+      if (totalDice > MAX_DICE_TOTAL) {
+        return { ok: false, code: 'ERR_DICE_COUNT', max: MAX_DICE_TOTAL };
+      }
+
+      let keepMode = 'all'; // 'all' | 'kh' | 'kl'
+      let keepCount = count;
+      let rawFilter = '';
+      if (dm[3]) {
+        const op = dm[3];
+        const param = Number(dm[4]);
+        if (op === 'kh' || op === 'kl') {
+          if (param < 1 || param > count) {
+            return { ok: false, code: 'ERR_KEEP_RANGE' };
+          }
+          keepMode = op;
+          keepCount = param;
+        } else if (op === 'dl') {
+          if (param < 1 || param >= count) {
+            return { ok: false, code: 'ERR_KEEP_RANGE' };
+          }
+          keepMode = 'kh';
+          keepCount = count - param;
+        } else if (op === 'dh') {
+          if (param < 1 || param >= count) {
+            return { ok: false, code: 'ERR_KEEP_RANGE' };
+          }
+          keepMode = 'kl';
+          keepCount = count - param;
+        }
+        rawFilter = `${op}${param}`;
+      }
+
+      if (keepCount === count) keepMode = 'all';
+
+      terms.push({
+        kind: 'dice',
+        sign,
+        count,
+        sides,
+        keepMode,
+        keepCount,
+        rawFilter
+      });
+    }
+
+    if (consumed !== withLeadingSign.length || terms.length === 0) {
+      return { ok: false, code: 'ERR_SYNTAX' };
+    }
+    if (!terms.some(t => t.kind === 'dice')) {
+      return { ok: false, code: 'ERR_NO_DICE' };
+    }
+
+    const canonical = terms.map((t, idx) => {
+      const prefix = idx === 0 ? (t.sign < 0 ? '-' : '') : (t.sign < 0 ? ' - ' : ' + ');
+      if (t.kind === 'mod') return `${prefix}${t.value}`;
+      return `${prefix}${t.count}d${t.sides}${t.rawFilter}`;
+    }).join('');
+
+    return {
+      ok: true,
+      formula: {
+        canonical,
+        terms,
+        totalDice
+      }
+    };
+  }
+
+  function evaluateFormula(formula, nextU32) {
+    let total = 0;
+    let modifierSum = 0;
+    const diceRolls = [];
+
+    for (let tIdx = 0; tIdx < formula.terms.length; tIdx++) {
+      const term = formula.terms[tIdx];
+      if (term.kind === 'mod') {
+        const signed = term.sign * term.value;
+        total += signed;
+        modifierSum += signed;
+        continue;
+      }
+
+      const rolled = [];
+      for (let i = 0; i < term.count; i++) {
+        const val = 1 + randomBelowInt(term.sides, nextU32);
+        rolled.push({ index: i, sides: term.sides, value: val, kept: true, sign: term.sign });
+      }
+
+      if (term.keepMode !== 'all') {
+        for (const r of rolled) r.kept = false;
+        const sortedIndices = rolled
+          .map((r, idx) => ({ idx, val: r.value }))
+          .sort((a, b) => (term.keepMode === 'kh' ? b.val - a.val : a.val - b.val) || (a.idx - b.idx));
+        for (let k = 0; k < term.keepCount; k++) {
+          rolled[sortedIndices[k].idx].kept = true;
+        }
+      }
+
+      for (const r of rolled) {
+        if (r.kept) total += term.sign * r.value;
+        diceRolls.push(r);
+      }
+    }
+
+    return {
+      formula: formula.canonical,
+      total,
+      modifierSum,
+      dice: diceRolls
+    };
+  }
+
+  function binomTable(maxN) {
+    const C = Array.from({ length: maxN + 1 }, () => new Float64Array(maxN + 1));
+    for (let n = 0; n <= maxN; n++) {
+      C[n][0] = 1;
+      for (let k = 1; k <= n; k++) {
+        C[n][k] = C[n - 1][k - 1] + C[n - 1][k];
+      }
+    }
+    return C;
+  }
+
+  // Exact order-statistics PMF for a single dice term (count d sides with keepMode 'all'|'kh'|'kl' and keepCount)
+  function exactDiceTermPmf(term) {
+    const { count: N, sides: S, keepMode, keepCount: K, sign } = term;
+
+    if (keepMode === 'all') {
+      let pmf = new Map([[0, 1]]);
+      const invS = 1 / S;
+      for (let i = 0; i < N; i++) {
+        const next = new Map();
+        for (const [sum, p] of pmf.entries()) {
+          for (let v = 1; v <= S; v++) {
+            const ns = sum + sign * v;
+            next.set(ns, (next.get(ns) || 0) + p * invS);
+          }
+        }
+        pmf = next;
+      }
+      return pmf;
+    }
+
+    // Order statistics DP over face values
+    const C = binomTable(N);
+    // dp[rem] is Map(sum -> prob) where `rem` dice remain to be assigned to remaining faces
+    let dp = Array.from({ length: N + 1 }, () => new Map());
+    dp[N].set(0, 1);
+
+    const isHighest = keepMode === 'kh';
+    for (let step = 0; step < S; step++) {
+      const face = isHighest ? (S - step) : (1 + step);
+      const remainingFaces = S - step;
+      const pFace = 1 / remainingFaces;
+      const qRest = 1 - pFace;
+
+      const nextDp = Array.from({ length: N + 1 }, () => new Map());
+      if (dp[0].size > 0) {
+        for (const [s, pr] of dp[0].entries()) nextDp[0].set(s, pr);
+      }
+
+      for (let rem = 1; rem <= N; rem++) {
+        const map = dp[rem];
+        if (map.size === 0) continue;
+        const alreadyPlaced = N - rem;
+        const stillNeeded = Math.max(0, K - alreadyPlaced);
+
+        if (remainingFaces === 1) {
+          const take = Math.min(rem, stillNeeded);
+          const addSum = sign * take * face;
+          for (const [s, pr] of map.entries()) {
+            const ns = s + addSum;
+            nextDp[0].set(ns, (nextDp[0].get(ns) || 0) + pr);
+          }
+          continue;
+        }
+
+        // Precompute binomial probs for c = 0..rem
+        for (let c = 0; c <= rem; c++) {
+          const ways = C[rem][c] * Math.pow(pFace, c) * Math.pow(qRest, rem - c);
+          if (ways === 0) continue;
+          const take = Math.min(c, stillNeeded);
+          const addSum = sign * take * face;
+          // Optimization: once alreadyPlaced + c >= K, no future face can contribute to top/bottom K!
+          const nextRem = (alreadyPlaced + c >= K) ? 0 : (rem - c);
+          const dest = nextDp[nextRem];
+          for (const [s, pr] of map.entries()) {
+            const ns = s + addSum;
+            dest.set(ns, (dest.get(ns) || 0) + pr * ways);
+          }
+        }
+      }
+      dp = nextDp;
+    }
+
+    return dp[0];
+  }
+
+  // Computes exact PMF when complexity <= threshold, returning sorted [{ value, prob }], mean, sd, min, max, and P(>= target) helper
+  function computeDistribution(formula) {
+    let complexity = 0;
+    for (const t of formula.terms) {
+      if (t.kind === 'dice') {
+        complexity += t.count * t.keepCount * t.sides;
+      }
+    }
+    if (complexity > 45000) {
+      // Exact bounds & analytical/fast estimate guard for huge pools like 80d1000
+      let minVal = 0;
+      let maxVal = 0;
+      let approxMean = 0;
+      for (const t of formula.terms) {
+        if (t.kind === 'mod') {
+          minVal += t.sign * t.value;
+          maxVal += t.sign * t.value;
+          approxMean += t.sign * t.value;
+        } else {
+          const tMin = t.keepCount * 1;
+          const tMax = t.keepCount * t.sides;
+          if (t.sign > 0) {
+            minVal += tMin;
+            maxVal += tMax;
+          } else {
+            minVal -= tMax;
+            maxVal -= tMin;
+          }
+          approxMean += t.sign * t.keepCount * ((t.sides + 1) / 2);
+        }
+      }
+      return {
+        exact: false,
+        min: minVal,
+        max: maxVal,
+        mean: Math.round(approxMean * 100) / 100,
+        bins: []
+      };
+    }
+
+    let totalPmf = new Map([[0, 1]]);
+    for (const term of formula.terms) {
+      if (term.kind === 'mod') {
+        const delta = term.sign * term.value;
+        const shifted = new Map();
+        for (const [s, p] of totalPmf.entries()) {
+          shifted.set(s + delta, p);
+        }
+        totalPmf = shifted;
+      } else {
+        const termPmf = exactDiceTermPmf(term);
+        const conv = new Map();
+        for (const [s1, p1] of totalPmf.entries()) {
+          for (const [s2, p2] of termPmf.entries()) {
+            const ns = s1 + s2;
+            conv.set(ns, (conv.get(ns) || 0) + p1 * p2);
+          }
+        }
+        totalPmf = conv;
+      }
+    }
+
+    const entries = Array.from(totalPmf.entries())
+      .map(([value, prob]) => ({ value, prob }))
+      .sort((a, b) => a.value - b.value);
+
+    const min = entries[0].value;
+    const max = entries[entries.length - 1].value;
+    let mean = 0;
+    for (const e of entries) mean += e.value * e.prob;
+
+    return {
+      exact: true,
+      min,
+      max,
+      mean: Math.round(mean * 100) / 100,
+      bins: entries
+    };
+  }
+
+  function chanceAtLeast(dist, target) {
+    if (!dist || !dist.exact || !dist.bins.length) return null;
+    let p = 0;
+    for (const b of dist.bins) {
+      if (b.value >= target) p += b.prob;
+    }
+    return Math.min(1, Math.max(0, p));
+  }
+
+  function csvSafeCell(val) {
+    const s = String(val ?? '');
+    const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    if (/[",\r\n]/.test(guarded)) {
+      return '"' + guarded.replace(/"/g, '""') + '"';
+    }
+    return guarded;
+  }
+
+  function formatRollLogPlain(rollHistory) {
+    if (!Array.isArray(rollHistory) || !rollHistory.length) return '';
+    return rollHistory.map((r, idx) => {
+      const dicePart = r.dice.map(d => {
+        const signed = d.sign < 0 ? `-${d.value}` : String(d.value);
+        return d.kept ? signed : `(${signed})`;
+      }).join(', ');
+      return `${idx + 1}. ${r.formula} = ${r.total} [${dicePart}]`;
+    }).join('\n');
+  }
+
+  function formatRollLogCsv(rollHistory, headers = { roll: 'Roll', formula: 'Formula', total: 'Total', dice: 'Dice' }) {
+    const lines = [
+      [headers.roll, headers.formula, headers.total, headers.dice].map(csvSafeCell).join(',')
+    ];
+    for (let i = 0; i < (rollHistory?.length || 0); i++) {
+      const r = rollHistory[i];
+      const dicePart = r.dice.map(d => {
+        const prefix = d.sign < 0 ? `-d${d.sides}` : `d${d.sides}`;
+        return d.kept ? `${prefix}:${d.value}` : `${prefix}:(${d.value})`;
+      }).join(' ');
+      lines.push([
+        String(i + 1),
+        csvSafeCell(r.formula),
+        String(r.total),
+        csvSafeCell(dicePart)
+      ].join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  const api = {
+    MAX_DICE_TOTAL,
+    MAX_SIDES,
+    MAX_MODIFIER,
+    createCryptoPrng,
+    randomBelowInt,
+    normalizeFormulaText,
+    parseDiceFormula,
+    evaluateFormula,
+    computeDistribution,
+    chanceAtLeast,
+    csvSafeCell,
+    formatRollLogPlain,
+    formatRollLogCsv
+  };
+
+  root.DiceCore = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const langStorageKey = 'dice-tray.language';
+  const prefsStorageKey = 'dice-tray.prefs';
+
+  const languageSelect = el('language');
+  const helpDialog = el('helpDialog');
+  const toast = el('toast');
+
+  const activeFormulaBadge = el('activeFormulaBadge');
+  const clearLogBtn = el('clearLogBtn');
+  const undoClearLogBtn = el('undoClearLogBtn');
+
+  const rollStepMeta = el('rollStepMeta');
+  const totalValue = el('totalValue');
+  const breakdownMeta = el('breakdownMeta');
+  const diceTilesBox = el('diceTilesBox');
+
+  const validationMsg = el('validationMsg');
+  const rollBtn = el('rollBtn');
+
+  const probCard = el('probCard');
+  const probRangeText = el('probRangeText');
+  const probMeanText = el('probMeanText');
+  const dcDec = el('dcDec');
+  const dcInc = el('dcInc');
+  const targetDcInput = el('targetDcInput');
+  const chanceBadge = el('chanceBadge');
+  const pmfSvg = el('pmfSvg');
+
+  const logWrap = el('logWrap');
+  const logCountBadge = el('logCountBadge');
+  const rollLogList = el('rollLogList');
+  const manualCopyBox = el('manualCopyBox');
+  const manualCopyArea = el('manualCopyArea');
+  const copyLogBtn = el('copyLogBtn');
+  const exportCsvBtn = el('exportCsvBtn');
+
+  const builderPanel = el('builderPanel');
+  const formulaInput = el('formulaInput');
+  const resetFormulaBtn = el('resetFormulaBtn');
+  const dieRackGroup = el('dieRackGroup');
+  const dieRackBtns = [
+    el('addD4'), el('addD6'), el('addD8'), el('addD10'),
+    el('addD12'), el('addD20'), el('addD100'), el('modPlusBtn')
+  ];
+  const presetFormulaGroup = el('presetFormulaGroup');
+  const presetBtns = [
+    el('preCheck'), el('preAdv'), el('preDis'),
+    el('preStat'), el('preDmg'), el('prePct')
+  ];
+
+  let toastTimer = 0;
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let choice = '';
+  try { choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || ''; } catch {}
+  if (!choice) {
+    try { choice = matchLanguage(localStorage.getItem('archive:dice-tray:v001:' + langStorageKey)) || ''; } catch {}
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function T() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  function fmt(template, vars = {}) {
+    return String(template || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+  }
+
+  function normalizeDigits(str) {
+    return String(str ?? '')
+      .trim()
+      .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+      .replace(/[－−–—]/g, '-');
+  }
+
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  let sharedCryptoNext = null;
+  function getCryptoNext() {
+    if (!sharedCryptoNext) sharedCryptoNext = DiceCore.createCryptoPrng(globalThis.crypto);
+    return sharedCryptoNext;
+  }
+
+  let parsedFormula = null;
+  let currentDist = null;
+  let rollHistory = [];
+  let logBackup = null;
+  let latestRoll = null;
+  let isValidState = true;
+  let hasUserInteracted = false;
+
+  globalThis.webAppCanReload = () => !hasUserInteracted && rollHistory.length === 0;
+
+  function createDiePolygonSvg(sides, isCritMax, isCritMin) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 60 60');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const fill = isCritMax ? '#fbf1d4' : isCritMin ? '#f9ebe7' : '#fffef9';
+    const stroke = isCritMax ? '#b28429' : isCritMin ? '#a54638' : '#8a8577';
+
+    let shape;
+    if (sides === 4) {
+      shape = document.createElementNS(SVG_NS, 'polygon');
+      shape.setAttribute('points', '30,6 55,50 5,50');
+    } else if (sides === 6) {
+      shape = document.createElementNS(SVG_NS, 'rect');
+      shape.setAttribute('x', '8');
+      shape.setAttribute('y', '8');
+      shape.setAttribute('width', '44');
+      shape.setAttribute('height', '44');
+      shape.setAttribute('rx', '9');
+    } else if (sides === 8) {
+      shape = document.createElementNS(SVG_NS, 'polygon');
+      shape.setAttribute('points', '30,5 55,30 30,55 5,30');
+    } else if (sides === 10 || sides === 100) {
+      shape = document.createElementNS(SVG_NS, 'polygon');
+      shape.setAttribute('points', '30,5 54,26 30,55 6,26');
+    } else if (sides === 12) {
+      shape = document.createElementNS(SVG_NS, 'polygon');
+      shape.setAttribute('points', '30,5 54,22 45,52 15,52 6,22');
+    } else {
+      // D20 & custom polyhedra: hexagon
+      shape = document.createElementNS(SVG_NS, 'polygon');
+      shape.setAttribute('points', '30,5 52,17 52,43 30,55 8,43 8,17');
+    }
+
+    shape.setAttribute('fill', fill);
+    shape.setAttribute('stroke', stroke);
+    shape.setAttribute('stroke-width', '2');
+    shape.setAttribute('stroke-linejoin', 'round');
+    svg.append(shape);
+    return svg;
+  }
+
+  function loadSafePrefs() {
+    try {
+      const raw = localStorage.getItem('archive:dice-tray:v001:' + prefsStorageKey);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (typeof p.formula === 'string' && p.formula.length <= 60) {
+            const check = DiceCore.parseDiceFormula(p.formula);
+            if (check.ok) formulaInput.value = check.formula.canonical;
+          }
+          if (typeof p.dc === 'string' && /^-?\d+$/.test(p.dc)) {
+            targetDcInput.value = p.dc;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  function saveSafePrefs() {
+    if (!parsedFormula) return;
+    const normDc = normalizeDigits(targetDcInput.value);
+    try {
+      localStorage.setItem('archive:dice-tray:v001:' + prefsStorageKey, JSON.stringify({
+        schemaVersion: 1,
+        formula: parsedFormula.canonical,
+        dc: /^-?\d+$/.test(normDc) ? normDc : '15'
+      }));
+    } catch {}
+  }
+
+  function syncPresetChips() {
+    const curCanon = parsedFormula ? parsedFormula.canonical : '';
+    for (const btn of presetBtns) {
+      const bParse = DiceCore.parseDiceFormula(btn.dataset.formula);
+      const match = bParse.ok && bParse.formula.canonical === curCanon;
+      btn.classList.toggle('is-active', match);
+    }
+  }
+
+  function renderPmfChart() {
+    pmfSvg.replaceChildren();
+    const t = T();
+    const canExact = Boolean(isValidState && currentDist && currentDist.exact && currentDist.bins.length);
+    dcDec.disabled = !canExact;
+    dcInc.disabled = !canExact;
+    targetDcInput.disabled = !canExact;
+    if (!canExact) {
+      pmfSvg.setAttribute('hidden', '');
+    } else {
+      pmfSvg.removeAttribute('hidden');
+    }
+
+    if (!isValidState || !currentDist) {
+      probRangeText.textContent = '—';
+      probMeanText.textContent = '—';
+      chanceBadge.textContent = '—';
+      return;
+    }
+
+    probRangeText.textContent = fmt(t.rangeStat, { min: currentDist.min, max: currentDist.max });
+    probMeanText.textContent = fmt(t.meanStat, { mean: currentDist.mean });
+
+    const normDc = normalizeDigits(targetDcInput.value);
+    const hasValidDc = /^-?\d+$/.test(normDc);
+    const dcVal = hasValidDc ? Number(normDc) : currentDist.min;
+    targetDcInput.toggleAttribute('aria-invalid', canExact && !hasValidDc);
+
+    if (!canExact) {
+      chanceBadge.textContent = t.approxOnlyBadge;
+      return;
+    }
+
+    if (hasValidDc) {
+      const p = DiceCore.chanceAtLeast(currentDist, dcVal);
+      const pct = Math.round(p * 1000) / 10;
+      chanceBadge.textContent = `${pct}%`;
+    } else {
+      chanceBadge.textContent = '—';
+    }
+
+    const bins = currentDist.bins;
+    // Downsample into <= 45 visual buckets if range is wide (e.g. 1d100)
+    const maxBars = 45;
+    let bars = bins;
+    if (bins.length > maxBars) {
+      const groupSize = Math.ceil(bins.length / maxBars);
+      bars = [];
+      for (let i = 0; i < bins.length; i += groupSize) {
+        const slice = bins.slice(i, i + groupSize);
+        const sumP = slice.reduce((acc, x) => acc + x.prob, 0);
+        bars.push({
+          minV: slice[0].value,
+          maxV: slice[slice.length - 1].value,
+          value: slice[0].value,
+          prob: sumP
+        });
+      }
+    }
+
+    const maxProb = Math.max(...bars.map(b => b.prob), 0.0001);
+    const W = 360;
+    const H = 74;
+    const padX = 8;
+    const topY = 6;
+    const baseY = 58;
+    const availW = W - padX * 2;
+    const stepW = availW / bars.length;
+    const barW = Math.max(1.5, stepW - (bars.length > 25 ? 1 : 2.2));
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < bars.length; i++) {
+      const b = bars[i];
+      const h = Math.max(1.5, ((b.prob / maxProb) * (baseY - topY)));
+      const x = padX + i * stepW + (stepW - barW) / 2;
+      const y = baseY - h;
+      const hiVal = b.maxV !== undefined ? b.maxV : b.value;
+      const meetsDc = hasValidDc && hiVal >= dcVal;
+
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', x.toFixed(1));
+      rect.setAttribute('y', y.toFixed(1));
+      rect.setAttribute('width', barW.toFixed(1));
+      rect.setAttribute('height', h.toFixed(1));
+      rect.setAttribute('rx', '1.8');
+      rect.setAttribute('fill', meetsDc ? '#2f4d43' : '#cfcbb9');
+      frag.append(rect);
+    }
+
+    // Min & Max axis labels
+    const minLbl = document.createElementNS(SVG_NS, 'text');
+    minLbl.setAttribute('x', String(padX));
+    minLbl.setAttribute('y', '71');
+    minLbl.setAttribute('font-size', '9.5');
+    minLbl.setAttribute('fill', '#59625c');
+    minLbl.textContent = String(currentDist.min);
+
+    const maxLbl = document.createElementNS(SVG_NS, 'text');
+    maxLbl.setAttribute('x', String(W - padX));
+    maxLbl.setAttribute('y', '71');
+    maxLbl.setAttribute('text-anchor', 'end');
+    maxLbl.setAttribute('font-size', '9.5');
+    maxLbl.setAttribute('fill', '#59625c');
+    maxLbl.textContent = String(currentDist.max);
+
+    frag.append(minLbl, maxLbl);
+    pmfSvg.append(frag);
+  }
+
+  function renderRollStage() {
+    const t = T();
+    diceTilesBox.replaceChildren();
+
+    probCard.classList.toggle('is-dimmed', !isValidState);
+    logWrap.classList.toggle('is-dimmed', !isValidState);
+
+    const hasLog = rollHistory.length > 0;
+    clearLogBtn.hidden = !hasLog;
+    undoClearLogBtn.hidden = hasLog || !logBackup;
+    copyLogBtn.disabled = !isValidState || !hasLog;
+    exportCsvBtn.disabled = !isValidState || !hasLog;
+
+    if (!isValidState || !parsedFormula) {
+      activeFormulaBadge.textContent = '—';
+      rollStepMeta.textContent = t.readyToRoll;
+      totalValue.textContent = '—';
+      breakdownMeta.textContent = '—';
+      renderPmfChart();
+      return;
+    }
+
+    activeFormulaBadge.textContent = parsedFormula.canonical;
+
+    if (!latestRoll) {
+      rollStepMeta.textContent = t.readyToRoll;
+      totalValue.textContent = '—';
+      breakdownMeta.textContent = '—';
+      // Render neutral preview die tiles (up to 12) for current formula
+      const previewFrag = document.createDocumentFragment();
+      let shown = 0;
+      for (const term of parsedFormula.terms) {
+        if (term.kind !== 'dice') continue;
+        for (let i = 0; i < term.count && shown < 12; i++, shown++) {
+          const tile = document.createElement('div');
+          tile.className = 'die-tile';
+          tile.append(createDiePolygonSvg(term.sides, false, false));
+          const num = document.createElement('span');
+          num.className = 'die-num';
+          num.style.color = '#7a786d';
+          num.textContent = `d${term.sides}`;
+          tile.append(num);
+          previewFrag.append(tile);
+        }
+      }
+      diceTilesBox.append(previewFrag);
+    } else {
+      rollStepMeta.textContent = fmt(t.rollNth, { n: rollHistory.length });
+      totalValue.textContent = String(latestRoll.total);
+
+      const parts = latestRoll.dice.map(d => {
+        const signed = d.sign < 0 ? `-${d.value}` : String(d.value);
+        return d.kept ? signed : `(${signed})`;
+      });
+      if (latestRoll.modifierSum !== 0) {
+        parts.push(latestRoll.modifierSum > 0 ? `+${latestRoll.modifierSum}` : String(latestRoll.modifierSum));
+      }
+      breakdownMeta.textContent = parts.slice(0, 18).join(' ') + (parts.length > 18 ? ' …' : '');
+
+      const frag = document.createDocumentFragment();
+      const cap = Math.min(24, latestRoll.dice.length);
+      for (let i = 0; i < cap; i++) {
+        const d = latestRoll.dice[i];
+        const isMax = d.sign > 0 && d.kept && d.value === d.sides;
+        const isMin = d.sign > 0 && d.kept && d.value === 1;
+        const tile = document.createElement('div');
+        tile.className = 'die-tile' +
+          (!d.kept ? ' is-dropped' : '') +
+          (isMax ? ' is-nat-max' : '') +
+          (isMin ? ' is-nat-min' : '');
+        tile.append(createDiePolygonSvg(d.sides, isMax, isMin));
+
+        const num = document.createElement('span');
+        num.className = 'die-num';
+        num.dir = 'ltr';
+        num.textContent = d.sign < 0 ? `-${d.value}` : String(d.value);
+
+        const tag = document.createElement('span');
+        tag.className = 'die-tag';
+        tag.dir = 'ltr';
+        tag.textContent = `d${d.sides}`;
+
+        tile.append(num, tag);
+        frag.append(tile);
+      }
+      diceTilesBox.append(frag);
+    }
+
+    renderPmfChart();
+
+    rollLogList.replaceChildren();
+    if (!hasLog) {
+      logWrap.hidden = true;
+    } else {
+      logWrap.hidden = false;
+      logCountBadge.textContent = String(rollHistory.length);
+      const frag = document.createDocumentFragment();
+      const start = Math.max(0, rollHistory.length - 40);
+      for (let i = rollHistory.length - 1; i >= start; i--) {
+        const entry = rollHistory[i];
+        const li = document.createElement('li');
+        li.className = 'log-item';
+        const left = document.createElement('span');
+        left.dir = 'ltr';
+        left.textContent = `#${i + 1} · ${entry.formula}`;
+        const right = document.createElement('strong');
+        right.dir = 'ltr';
+        right.textContent = String(entry.total);
+        li.append(left, right);
+        frag.append(li);
+      }
+      rollLogList.append(frag);
+    }
+  }
+
+  function describeFormulaError(res) {
+    const t = T();
+    switch (res.code) {
+      case 'ERR_DICE_COUNT':
+        return fmt(t.errDiceCount, { max: res.max });
+      case 'ERR_SIDES_RANGE':
+        return fmt(t.errSidesRange, { max: res.max });
+      case 'ERR_KEEP_RANGE':
+        return t.errKeepRange;
+      case 'ERR_MODIFIER_RANGE':
+        return fmt(t.errModifierRange, { max: res.max });
+      case 'ERR_EMPTY_FORMULA':
+      case 'ERR_NO_DICE':
+      case 'ERR_SYNTAX':
+      default:
+        return t.errFormulaSyntax;
+    }
+  }
+
+  function syncFormulaState() {
+    const res = DiceCore.parseDiceFormula(formulaInput.value);
+    if (!res.ok) {
+      isValidState = false;
+      parsedFormula = null;
+      currentDist = null;
+      latestRoll = null;
+      formulaInput.setAttribute('aria-invalid', 'true');
+      validationMsg.textContent = describeFormulaError(res);
+      validationMsg.hidden = false;
+      rollBtn.disabled = true;
+      manualCopyBox.hidden = true;
+      syncPresetChips();
+      renderRollStage();
+      return false;
+    }
+
+    const changedFormula = !parsedFormula || parsedFormula.canonical !== res.formula.canonical;
+    isValidState = true;
+    parsedFormula = res.formula;
+    currentDist = DiceCore.computeDistribution(parsedFormula);
+    if (changedFormula) {
+      // Clear stale hero readout from old formula while preserving session roll log
+      latestRoll = null;
+    }
+    formulaInput.removeAttribute('aria-invalid');
+    validationMsg.hidden = true;
+    validationMsg.textContent = '';
+    rollBtn.disabled = false;
+    syncPresetChips();
+    saveSafePrefs();
+    renderRollStage();
+    return true;
+  }
+
+  function performRoll() {
+    if (!syncFormulaState() || !parsedFormula) return;
+    hasUserInteracted = true;
+    logBackup = null;
+    manualCopyBox.hidden = true;
+
+    let result;
+    try {
+      result = DiceCore.evaluateFormula(parsedFormula, getCryptoNext());
+    } catch (err) {
+      if (err && err.code === 'ERR_NO_WEB_CRYPTO') {
+        validationMsg.textContent = T().errNoCrypto;
+        validationMsg.hidden = false;
+      }
+      return;
+    }
+
+    latestRoll = result;
+    rollHistory.push(result);
+    renderRollStage();
+  }
+
+  // Appends or increments a die/modifier cleanly in formulaInput
+  function appendDieToFormula(sides) {
+    hasUserInteracted = true;
+    const cur = DiceCore.parseDiceFormula(formulaInput.value);
+    if (!cur.ok) {
+      formulaInput.value = `1d${sides}`;
+      syncFormulaState();
+      return;
+    }
+    // Check if last term is plain +Nd<sides> with keepMode === 'all'
+    const terms = cur.formula.terms;
+    const last = terms[terms.length - 1];
+    if (last && last.kind === 'dice' && last.sign > 0 && last.sides === sides && last.keepMode === 'all' && cur.formula.totalDice < DiceCore.MAX_DICE_TOTAL) {
+      last.count += 1;
+      last.keepCount = last.count;
+      formulaInput.value = terms.map((t, idx) => {
+        const prefix = idx === 0 ? (t.sign < 0 ? '-' : '') : (t.sign < 0 ? ' - ' : ' + ');
+        return t.kind === 'mod' ? `${prefix}${t.value}` : `${prefix}${t.count}d${t.sides}${t.rawFilter}`;
+      }).join('');
+    } else {
+      formulaInput.value = `${cur.formula.canonical} + 1d${sides}`;
+    }
+    syncFormulaState();
+  }
+
+  function appendModToFormula(delta) {
+    hasUserInteracted = true;
+    const cur = DiceCore.parseDiceFormula(formulaInput.value);
+    if (!cur.ok) {
+      formulaInput.value = '1d20 + 1';
+      syncFormulaState();
+      return;
+    }
+    const terms = cur.formula.terms;
+    const last = terms[terms.length - 1];
+    if (last && last.kind === 'mod') {
+      const nextSigned = last.sign * last.value + delta;
+      if (nextSigned === 0) {
+        terms.pop();
+      } else {
+        last.sign = nextSigned < 0 ? -1 : 1;
+        last.value = Math.abs(nextSigned);
+      }
+      formulaInput.value = terms.map((t, idx) => {
+        const prefix = idx === 0 ? (t.sign < 0 ? '-' : '') : (t.sign < 0 ? ' - ' : ' + ');
+        return t.kind === 'mod' ? `${prefix}${t.value}` : `${prefix}${t.count}d${t.sides}${t.rawFilter}`;
+      }).join('');
+    } else {
+      formulaInput.value = `${cur.formula.canonical} + ${delta}`;
+    }
+    syncFormulaState();
+  }
+
+  // R151 / R189 / R259: Three-tier honest copy
+  let activeCopySeq = 0;
+  async function copyTextHonest(textToCopy, successMsg) {
+    const t = T();
+    const str = String(textToCopy ?? '');
+    if (!str) return false;
+    const mySeq = ++activeCopySeq;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(str);
+        if (mySeq !== activeCopySeq) return false;
+        manualCopyBox.hidden = true;
+        showToast(successMsg || t.copiedToast);
+        return true;
+      } catch {
+        if (mySeq !== activeCopySeq) return false;
+      }
+    }
+
+    const prevFocus = document.activeElement;
+    let execOk = false;
+    try {
+      const area = document.createElement('textarea');
+      area.value = str;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '0';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      execOk = document.execCommand('copy') === true;
+      area.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus(); } catch {}
+      }
+    } catch {
+      execOk = false;
+    }
+
+    if (mySeq !== activeCopySeq) return false;
+    if (execOk) {
+      manualCopyBox.hidden = true;
+      showToast(successMsg || t.copiedToast);
+      return true;
+    }
+
+    manualCopyArea.value = str;
+    manualCopyBox.hidden = false;
+    try {
+      manualCopyArea.focus();
+      manualCopyArea.select();
+    } catch {}
+    showToast(t.copyFailedToast, 2600);
+    return false;
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appName;
+
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t.shortName || t.appName);
+
+    const manifestLink = el('manifestLink');
+    if (manifestLink && location.protocol !== 'file:') {
+      manifestLink.setAttribute('href', code === 'en' ? './manifest.webmanifest' : `./manifest-${code}.webmanifest`);
+    }
+
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice || 'auto';
+
+    el('language').setAttribute('aria-label', t.language);
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('share').setAttribute('aria-label', t.share);
+    if (builderPanel && t.builderAria) builderPanel.setAttribute('aria-label', t.builderAria);
+    if (dieRackGroup && t.dieRackAria) dieRackGroup.setAttribute('aria-label', t.dieRackAria);
+    if (presetFormulaGroup && t.presetsAria) presetFormulaGroup.setAttribute('aria-label', t.presetsAria);
+    if (dcDec && t.decTargetAria) dcDec.setAttribute('aria-label', t.decTargetAria);
+    if (dcInc && t.incTargetAria) dcInc.setAttribute('aria-label', t.incTargetAria);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+
+    syncFormulaState();
+
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb && location.protocol !== 'file:') {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'dice-tray', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  languageSelect.onchange = () => {
+    choice = matchLanguage(languageSelect.value) || '';
+    try {
+      if (choice) localStorage.setItem('archive:dice-tray:v001:' + langStorageKey, choice);
+      else localStorage.removeItem('archive:dice-tray:v001:' + langStorageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  el('help').onclick = () => helpDialog.showModal();
+
+  el('share').onclick = async () => {
+    const t = T();
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const summary = isValidState && parsedFormula
+      ? `${t.appName} (${parsedFormula.canonical})`
+      : t.appName;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title: t.appName, text: summary, url } : { title: t.appName, text: summary });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyTextHonest(url ? `${summary}\n${url}` : summary, t.shareCopied);
+  };
+
+  rollBtn.onclick = () => performRoll();
+
+  clearLogBtn.onclick = () => {
+    if (!rollHistory.length) return;
+    hasUserInteracted = true;
+    logBackup = { history: rollHistory.slice(), latest: latestRoll };
+    rollHistory = [];
+    latestRoll = null;
+    manualCopyBox.hidden = true;
+    renderRollStage();
+  };
+
+  undoClearLogBtn.onclick = () => {
+    if (!logBackup) return;
+    rollHistory = logBackup.history;
+    latestRoll = logBackup.latest;
+    logBackup = null;
+    renderRollStage();
+  };
+
+  copyLogBtn.onclick = () => {
+    if (!isValidState || !rollHistory.length) return;
+    copyTextHonest(DiceCore.formatRollLogPlain(rollHistory));
+  };
+
+  exportCsvBtn.onclick = () => {
+    if (!isValidState || !rollHistory.length) return;
+    const t = T();
+    const csv = DiceCore.formatRollLogCsv(rollHistory, {
+      roll: t.csvRoll,
+      formula: t.csvFormula,
+      total: t.csvTotal,
+      dice: t.csvDice
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `dice-rolls-${rollHistory.length}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(t.exportedCsvToast);
+  };
+
+  formulaInput.addEventListener('input', () => {
+    hasUserInteracted = true;
+    syncFormulaState();
+  });
+
+  formulaInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      performRoll();
+    }
+  });
+
+  resetFormulaBtn.onclick = () => {
+    hasUserInteracted = true;
+    formulaInput.value = '1d20';
+    targetDcInput.value = '10';
+    syncFormulaState();
+  };
+
+  for (const btn of dieRackBtns) {
+    btn.onclick = () => {
+      if (btn.dataset.sides) appendDieToFormula(Number(btn.dataset.sides));
+      else if (btn.dataset.mod) appendModToFormula(Number(btn.dataset.mod));
+    };
+  }
+
+  for (const btn of presetBtns) {
+    btn.onclick = () => {
+      hasUserInteracted = true;
+      formulaInput.value = btn.dataset.formula;
+      if (btn.dataset.dc) targetDcInput.value = btn.dataset.dc;
+      syncFormulaState();
+    };
+  }
+
+  function stepDc(delta) {
+    hasUserInteracted = true;
+    const norm = normalizeDigits(targetDcInput.value);
+    const cur = /^-?\d+$/.test(norm) ? Number(norm) : (currentDist ? Math.round(currentDist.mean) : 10);
+    const minB = currentDist ? currentDist.min : -1000;
+    const maxB = currentDist ? currentDist.max : 1000;
+    const next = Math.min(maxB, Math.max(minB, cur + delta));
+    targetDcInput.value = String(next);
+    saveSafePrefs();
+    renderPmfChart();
+  }
+
+  dcDec.onclick = () => stepDc(-1);
+  dcInc.onclick = () => stepDc(1);
+
+  targetDcInput.addEventListener('input', () => {
+    hasUserInteracted = true;
+    saveSafePrefs();
+    renderPmfChart();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== ' ' || e.repeat) return;
+    if (helpDialog && helpDialog.open) return;
+    const active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(active.tagName)) return;
+    e.preventDefault();
+    if (!rollBtn.disabled) performRoll();
+  });
+
+  loadSafePrefs();
+  translate();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'dice-tray-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

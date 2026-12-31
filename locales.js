@@ -80,7 +80,8 @@ const messages = {
     "errSidesRange": "Die sides must be from 2 to {max}.",
     "errKeepRange": "Keep/drop count must be within the rolled dice count.",
     "errModifierRange": "Modifier must be {max} or less.",
-    "errNoCrypto": "Web Crypto API is unavailable in this browser."
+    "errNoCrypto": "Web Crypto API is unavailable in this browser.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -161,7 +162,8 @@ const messages = {
     "errSidesRange": "骰子面數須介於 2 至 {max} 面之間。",
     "errKeepRange": "取留／捨棄顆數須小於或符合該組骰子數。",
     "errModifierRange": "加減修正值請勿超過 {max}。",
-    "errNoCrypto": "此瀏覽器環境無法使用 Web Crypto 安全亂數。"
+    "errNoCrypto": "此瀏覽器環境無法使用 Web Crypto 安全亂數。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -242,7 +244,8 @@ const messages = {
     "errSidesRange": "骰子面数须在 2 至 {max} 面之间。",
     "errKeepRange": "保留或舍弃数量超出该项骰子颗数。",
     "errModifierRange": "修正值不能超过 {max}。",
-    "errNoCrypto": "当前浏览器环境不支持 Web Crypto 安全随机数。"
+    "errNoCrypto": "当前浏览器环境不支持 Web Crypto 安全随机数。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -323,7 +326,8 @@ const messages = {
     "errSidesRange": "面数は 2〜{max} の範囲で指定してください。",
     "errKeepRange": "採用・除外数はダイス個数以内で指定してください。",
     "errModifierRange": "補正値は {max} 以下にしてください。",
-    "errNoCrypto": "このブラウザでは Web Crypto API を利用できません。"
+    "errNoCrypto": "このブラウザでは Web Crypto API を利用できません。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -404,7 +408,8 @@ const messages = {
     "errSidesRange": "주사위 면 수는 2~{max} 사이여야 합니다.",
     "errKeepRange": "유지/제외 개수가 주사위 수와 맞지 않습니다.",
     "errModifierRange": "보정값은 {max} 이하여야 합니다.",
-    "errNoCrypto": "이 브라우저에서 Web Crypto API를 사용할 수 없습니다."
+    "errNoCrypto": "이 브라우저에서 Web Crypto API를 사용할 수 없습니다.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -485,7 +490,8 @@ const messages = {
     "errSidesRange": "Las caras deben estar entre 2 y {max}.",
     "errKeepRange": "La cantidad a guardar/descartar supera los dados lanzados.",
     "errModifierRange": "El modificador no debe superar {max}.",
-    "errNoCrypto": "Web Crypto API no disponible."
+    "errNoCrypto": "Web Crypto API no disponible.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -566,7 +572,8 @@ const messages = {
     "errSidesRange": "Os lados devem ser de 2 a {max}.",
     "errKeepRange": "A quantidade mantida/descartada excede os dados rolados.",
     "errModifierRange": "O modificador deve ser {max} ou menos.",
-    "errNoCrypto": "Web Crypto API indisponível."
+    "errNoCrypto": "Web Crypto API indisponível.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -647,7 +654,8 @@ const messages = {
     "errSidesRange": "Le nombre de faces doit être entre 2 et {max}.",
     "errKeepRange": "Le nombre gardé/écarté dépasse le nombre de dés.",
     "errModifierRange": "Le modificateur ne doit pas dépasser {max}.",
-    "errNoCrypto": "L’API Web Crypto n’est pas disponible."
+    "errNoCrypto": "L’API Web Crypto n’est pas disponible.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -728,7 +736,8 @@ const messages = {
     "errSidesRange": "Seitenzahl muss zwischen 2 und {max} liegen.",
     "errKeepRange": "Behalten/Streichen muss innerhalb der Würfelanzahl liegen.",
     "errModifierRange": "Modifikator darf maximal {max} betragen.",
-    "errNoCrypto": "Web Crypto API ist nicht verfügbar."
+    "errNoCrypto": "Web Crypto API ist nicht verfügbar.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -809,7 +818,8 @@ const messages = {
     "errSidesRange": "Le facce devono essere tra 2 e {max}.",
     "errKeepRange": "Il conteggio tieni/scarta supera i dadi tirati.",
     "errModifierRange": "Il modificatore non può superare {max}.",
-    "errNoCrypto": "Web Crypto API non disponibile."
+    "errNoCrypto": "Web Crypto API non disponibile.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -890,7 +900,8 @@ const messages = {
     "errSidesRange": "Число граней от 2 до {max}.",
     "errKeepRange": "Число оставляемых костей вне допустимого диапазона.",
     "errModifierRange": "Модификатор не более {max}.",
-    "errNoCrypto": "Web Crypto API недоступен."
+    "errNoCrypto": "Web Crypto API недоступен.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -971,7 +982,8 @@ const messages = {
     "errSidesRange": "Yüz sayısı 2 ile {max} arasında olmalıdır.",
     "errKeepRange": "Tutulan/atılan zar sayısı toplam zarla uyumlu olmalıdır.",
     "errModifierRange": "Sabit ekleme en fazla {max} olabilir.",
-    "errNoCrypto": "Web Crypto API kullanılamıyor."
+    "errNoCrypto": "Web Crypto API kullanılamıyor.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1052,7 +1064,8 @@ const messages = {
     "errSidesRange": "عدد الأوجه يجب أن يكون بين 2 و{max}.",
     "errKeepRange": "عدد الاحتفاظ أو الاستبعاد خارج نطاق النرد.",
     "errModifierRange": "المُعدِّل يجب ألا يتجاوز {max}.",
-    "errNoCrypto": "واجهة Web Crypto غير متوفرة."
+    "errNoCrypto": "واجهة Web Crypto غير متوفرة.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1133,7 +1146,8 @@ const messages = {
     "errSidesRange": "पासे के फलक 2 से {max} के बीच होने चाहिए।",
     "errKeepRange": "रखने/छोड़ने की संख्या पासों की संख्या के भीतर होनी चाहिए।",
     "errModifierRange": "संशोधक {max} या उससे कम होना चाहिए।",
-    "errNoCrypto": "Web Crypto API उपलब्ध नहीं है।"
+    "errNoCrypto": "Web Crypto API उपलब्ध नहीं है।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1214,7 +1228,8 @@ const messages = {
     "errSidesRange": "ডাইসের তল 2 থেকে {max}-এর মধ্যে হতে হবে।",
     "errKeepRange": "রাখা/বাদ দেওয়ার সংখ্যা ডাইস সংখ্যার ভেতরে হতে হবে।",
     "errModifierRange": "মডিফায়ার সর্বোচ্চ {max} হতে পারে।",
-    "errNoCrypto": "Web Crypto API উপলব্ধ নয়।"
+    "errNoCrypto": "Web Crypto API উপলব্ধ নয়।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1295,7 +1310,8 @@ const messages = {
     "errSidesRange": "Sisi dadu harus antara 2 hingga {max}.",
     "errKeepRange": "Jumlah simpan/buang melebihi jumlah dadu.",
     "errModifierRange": "Modifikator maksimal {max}.",
-    "errNoCrypto": "Web Crypto API tidak tersedia."
+    "errNoCrypto": "Web Crypto API tidak tersedia.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1376,7 +1392,8 @@ const messages = {
     "errSidesRange": "Số mặt phải từ 2 đến {max}.",
     "errKeepRange": "Số viên giữ/bỏ vượt quá số xúc xắc tung.",
     "errModifierRange": "Số cộng trừ tối đa {max}.",
-    "errNoCrypto": "Trình duyệt không hỗ trợ Web Crypto API."
+    "errNoCrypto": "Trình duyệt không hỗ trợ Web Crypto API.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1457,7 +1474,8 @@ const messages = {
     "errSidesRange": "จำนวนหน้าต้องอยู่ระหว่าง 2 ถึง {max}",
     "errKeepRange": "จำนวนที่เก็บหรือตัดต้องสอดคล้องกับจำนวนลูกเต๋า",
     "errModifierRange": "ค่าบวกลบต้องไม่เกิน {max}",
-    "errNoCrypto": "เบราว์เซอร์นี้ไม่รองรับ Web Crypto API"
+    "errNoCrypto": "เบราว์เซอร์นี้ไม่รองรับ Web Crypto API",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
